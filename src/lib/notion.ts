@@ -153,7 +153,13 @@ export async function getAllPosts(): Promise<BlogPost[]> {
       return extractPostData(page);
     });
 
-    return posts.filter((post) => post.slug);
+    const published = posts.filter((post) => post.slug);
+    if (published.length === 0) {
+      console.log('Database Notion terhubung, namun belum ada artikel berstatus "Published". Menampilkan artikel contoh sementara.');
+      return getMockPosts();
+    }
+
+    return published;
   } catch (error) {
     console.error('Error mengambil posts dari Notion (menggunakan data mock):', error);
     return getMockPosts();
