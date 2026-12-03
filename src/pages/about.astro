@@ -1,5 +1,25 @@
 ---
-// src/pages/about.astro  
+// src/pages/about.astro
 // Redirect ke /tentang untuk kompatibilitas URL bahasa Inggris
+const targetUrl = '/tentang';
 ---
-<meta http-equiv="refresh" content="0; url=/tentang" />
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mengalihkan ke Tentang Kami | MangkokKecil</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href="https://mangkokkecil.vercel.app/tentang" />
+    <meta http-equiv="refresh" content={`0; url=${targetUrl}`} />
+    <script is:inline>
+      window.location.replace('/tentang');
+    </script>
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
+    <p>
+      Halaman telah dipindahkan ke <a href={targetUrl}>Tentang Kami</a>.
+    </p>
+  </body>
+</html>

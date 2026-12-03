@@ -43,7 +43,7 @@ const {
 
 // Info website global
 const SITE_NAME = 'MangkokKecil';
-const SITE_URL = 'https://mangkokkecil.vercel.app';
+const SITE_URL = Astro.site?.origin || 'https://mangkokkecil.vercel.app';
 const SITE_TWITTER = '@mangkokkecil';
 const SITE_LOGO = `${SITE_URL}/logo.png`;
 
@@ -56,7 +56,7 @@ const fullTitle = title.includes(SITE_NAME)
 const canonicalURL = canonical || new URL(Astro.url.pathname, SITE_URL).toString();
 
 // URL gambar OG (harus absolute URL)
-const ogImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
+const ogImage = image.startsWith('http') ? image : new URL(image, SITE_URL).toString();
 
 // ============================================================
 // JSON-LD Schema untuk artikel (Schema.org)
@@ -177,6 +177,10 @@ const organizationSchema = {
      ============================================================ -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
+/>
 
 <!-- Favicon -->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

@@ -18,7 +18,7 @@ export default defineConfig({
     // Sitemap otomatis untuk SEO
     sitemap({
       // Filter halaman yang masuk sitemap
-      filter: (page) => !page.includes('/draft/'),
+      filter: (page) => !page.includes('/draft/') && !page.endsWith('/about/'),
       // Frekuensi update sitemap
       changefreq: 'weekly',
       priority: 0.7,

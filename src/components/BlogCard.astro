@@ -93,7 +93,7 @@ const animDelay = `${index * 0.1}s`;
               {tag}
             </span>
           ))}
-          <span class="tag bg-brand-cta/10 text-brand-cta font-bold">⭐ Pilihan Editor</span>
+          <span class="tag-cta font-bold">⭐ Pilihan Editor</span>
         </div>
 
         <!-- Title -->
@@ -266,27 +266,3 @@ const animDelay = `${index * 0.1}s`;
     </a>
   </article>
 )}
-
-<!-- Animate on scroll script (hanya dijalankan sekali) -->
-<script>
-  // Intersection Observer untuk animasi scroll
-  if (!window.__animationObserver) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
-    );
-
-    // Observe semua elemen dengan class animate-on-scroll
-    document.querySelectorAll('.animate-on-scroll').forEach((el) => {
-      observer.observe(el);
-    });
-
-    (window as any).__animationObserver = observer;
-  }
-</script>

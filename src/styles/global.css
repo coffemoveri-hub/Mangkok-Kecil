@@ -3,9 +3,6 @@
    Menggunakan Tailwind CSS + Custom CSS untuk animasi & efek
    ========================================================== */
 
-/* Import Google Fonts dengan font-display: swap untuk performa */
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
-
 /* Tailwind base directives */
 @tailwind base;
 @tailwind components;
@@ -225,7 +222,11 @@
   }
 
   .tag-cta {
-    @apply tag bg-brand-cta/20 text-brand-text;
+    @apply tag bg-brand-cta/20 text-amber-800 dark:bg-brand-cta/20 dark:text-brand-cta;
+  }
+
+  .tag-active {
+    @apply bg-brand-cta dark:bg-brand-cta text-brand-text dark:text-brand-text shadow-cta scale-105;
   }
 
   /* ----- SECTION STYLES ----- */
@@ -391,6 +392,7 @@
     height: 400px;
     border-radius: 50%;
     background: rgba(255,255,255,0.1);
+    pointer-events: none;
   }
 
   .cta-section::after {
@@ -402,6 +404,7 @@
     height: 300px;
     border-radius: 50%;
     background: rgba(255,255,255,0.08);
+    pointer-events: none;
   }
 
   /* ----- LOADING SKELETON ----- */

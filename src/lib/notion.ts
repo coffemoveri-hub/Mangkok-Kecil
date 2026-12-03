@@ -12,6 +12,10 @@ import { Client } from '@notionhq/client';
 // ============================================================
 const NOTION_TOKEN = import.meta.env.NOTION_TOKEN;
 const DATABASE_ID = import.meta.env.NOTION_DATABASE_ID;
+const CACHE_TTL_MS = 10_000;
+
+let cachedPosts: { data: BlogPost[]; timestamp: number } | null = null;
+let inflightPostsPromise: Promise<BlogPost[]> | null = null;
 
 export function isNotionConfigured(): boolean {
   return Boolean(
@@ -53,6 +57,7 @@ export interface NotionBlock {
   language?: string;    // Bahasa untuk code block
   caption?: string;     // Caption untuk gambar
   url?: string;         // URL untuk gambar atau link
+  icon?: string;        // Emoji ikon untuk callout block
   items?: string[];     // Items untuk list
   checked?: boolean;    // Untuk to-do list
 }
@@ -92,8 +97,10 @@ export function slugify(text: string): string {
  */
 export function formatDate(dateString: string): string {
   if (!dateString) return '';
-  
+
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return dateString;
+
   return date.toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'long',
@@ -102,13 +109,23 @@ export function formatDate(dateString: string): string {
 }
 
 /**
+ * Mengubah tanggal menjadi ISO string secara aman tanpa melempar error
+ */
+export function toSafeISOString(dateString?: string): string {
+  if (!dateString) return new Date().toISOString();
+  const date = new Date(dateString);
+  return Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
+}
+
+/**
  * Menghitung estimasi waktu baca artikel
  * Rata-rata orang membaca 200-250 kata per menit
  */
 export function calculateReadingTime(text: string): number {
+  if (!text || !text.trim()) return 1;
   const wordsPerMinute = 225;
-  const wordCount = text.split(/\s+/).length;
-  return Math.ceil(wordCount / wordsPerMinute);
+  const wordCount = text.trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(wordCount / wordsPerMinute));
 }
 
 /**
@@ -132,38 +149,66 @@ export async function getAllPosts(): Promise<BlogPost[]> {
     return getMockPosts();
   }
 
-  try {
-    const response = await notion.databases.query({
-      database_id: DATABASE_ID,
-      filter: {
-        property: 'Status',
-        select: {
-          equals: 'Published',
-        },
-      },
-      sorts: [
-        {
-          property: 'Date',
-          direction: 'descending',
-        },
-      ],
-    });
-
-    const posts = response.results.map((page: any) => {
-      return extractPostData(page);
-    });
-
-    const published = posts.filter((post) => post.slug);
-    if (published.length === 0) {
-      console.log('Database Notion terhubung, namun belum ada artikel berstatus "Published". Menampilkan artikel contoh sementara.');
-      return getMockPosts();
-    }
-
-    return published;
-  } catch (error) {
-    console.error('Error mengambil posts dari Notion (menggunakan data mock):', error);
-    return getMockPosts();
+  const now = Date.now();
+  if (cachedPosts && now - cachedPosts.timestamp < CACHE_TTL_MS) {
+    return cachedPosts.data;
   }
+
+  if (inflightPostsPromise) {
+    return inflightPostsPromise;
+  }
+
+  inflightPostsPromise = (async () => {
+    try {
+      const allPages: any[] = [];
+      let cursor: string | undefined = undefined;
+
+      do {
+        const response: any = await notion.databases.query({
+          database_id: DATABASE_ID,
+          filter: {
+            property: 'Status',
+            select: {
+              equals: 'Published',
+            },
+          },
+          sorts: [
+            {
+              property: 'Date',
+              direction: 'descending',
+            },
+          ],
+          page_size: 100,
+          ...(cursor ? { start_cursor: cursor } : {}),
+        });
+
+        allPages.push(...(response.results || []));
+        cursor = response.has_more ? response.next_cursor ?? undefined : undefined;
+      } while (cursor);
+
+      const posts = allPages.map((page: any) => extractPostData(page));
+      const published = posts.filter((post) => post.slug);
+
+      if (published.length === 0) {
+        console.log('Database Notion terhubung, namun belum ada artikel berstatus "Published". Menampilkan artikel contoh sementara.');
+        const mock = getMockPosts();
+        cachedPosts = { data: mock, timestamp: Date.now() };
+        return mock;
+      }
+
+      cachedPosts = { data: published, timestamp: Date.now() };
+      return published;
+    } catch (error) {
+      console.error('Error mengambil posts dari Notion (menggunakan data mock):', error);
+      const mock = getMockPosts();
+      cachedPosts = { data: mock, timestamp: Date.now() };
+      return mock;
+    } finally {
+      inflightPostsPromise = null;
+    }
+  })();
+
+  return inflightPostsPromise;
 }
 
 /**
@@ -178,43 +223,8 @@ export async function getLatestPosts(count: number = 3): Promise<BlogPost[]> {
  * Mengambil satu post berdasarkan slug untuk halaman detail
  */
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
-  if (!isNotionConfigured()) {
-    const mock = getMockPosts().find((p) => p.slug === slug);
-    return mock || null;
-  }
-
-  try {
-    const response = await notion.databases.query({
-      database_id: DATABASE_ID,
-      filter: {
-        and: [
-          {
-            property: 'Slug',
-            rich_text: {
-              equals: slug,
-            },
-          },
-          {
-            property: 'Status',
-            select: {
-              equals: 'Published',
-            },
-          },
-        ],
-      },
-    });
-
-    if (response.results.length === 0) {
-      const mock = getMockPosts().find((p) => p.slug === slug);
-      return mock || null;
-    }
-
-    return extractPostData(response.results[0] as any);
-  } catch (error) {
-    console.error('Error mengambil post dari Notion (menggunakan fallback):', error);
-    const mock = getMockPosts().find((p) => p.slug === slug);
-    return mock || null;
-  }
+  const allPosts = await getAllPosts();
+  return allPosts.find((p) => p.slug === slug) || null;
 }
 
 /**
@@ -244,17 +254,23 @@ export async function getPageBlocks(pageId: string): Promise<NotionBlock[]> {
   }
 
   try {
-    const response = await notion.blocks.children.list({
-      block_id: pageId,
-      page_size: 100,
-    });
-
     const blocks: NotionBlock[] = [];
+    let cursor: string | undefined = undefined;
 
-    for (const block of response.results as any[]) {
-      const processedBlock = processBlock(block);
-      if (processedBlock) blocks.push(processedBlock);
-    }
+    do {
+      const response: any = await notion.blocks.children.list({
+        block_id: pageId,
+        page_size: 100,
+        ...(cursor ? { start_cursor: cursor } : {}),
+      });
+
+      for (const block of (response.results || []) as any[]) {
+        const processedBlock = processBlock(block);
+        if (processedBlock) blocks.push(processedBlock);
+      }
+
+      cursor = response.has_more ? response.next_cursor ?? undefined : undefined;
+    } while (cursor);
 
     if (blocks.length === 0) {
       return getMockBlocks(pageId);
@@ -275,13 +291,13 @@ export async function getPageBlocks(pageId: string): Promise<NotionBlock[]> {
  * Mengekstrak data post dari response Notion
  */
 function extractPostData(page: any): BlogPost {
-  const properties = page.properties;
+  const properties = page.properties || {};
 
   // Ambil judul
-  const title = getRichTextValue(properties.Title?.title) || 'Untitled';
+  const title = getRichTextValue(properties.Title?.title || properties.Name?.title) || 'Untitled';
   
   // Ambil slug (jika kosong, buat dari judul)
-  const slugRaw = getRichTextValue(properties.Slug?.rich_text);
+  const slugRaw = getRichTextValue(properties.Slug?.rich_text) || properties.Slug?.formula?.string || '';
   const slug = slugRaw ? slugify(slugRaw) : slugify(title);
   
   // Ambil excerpt/deskripsi singkat
@@ -306,17 +322,17 @@ function extractPostData(page: any): BlogPost {
   let cover: string | null = null;
   if (page.cover) {
     if (page.cover.type === 'external') {
-      cover = page.cover.external.url;
+      cover = page.cover.external?.url || null;
     } else if (page.cover.type === 'file') {
-      cover = page.cover.file.url;
+      cover = page.cover.file?.url || null;
     }
   }
   // Cek juga properti Cover di database
   if (!cover && properties.Cover?.files?.[0]) {
     const coverFile = properties.Cover.files[0];
-    cover = coverFile.type === 'external' 
-      ? coverFile.external.url 
-      : coverFile.file.url;
+    cover = coverFile.type === 'external'
+      ? coverFile.external?.url || null
+      : coverFile.file?.url || null;
   }
 
   return {
@@ -330,7 +346,7 @@ function extractPostData(page: any): BlogPost {
     cover,
     status,
     author,
-    readingTime: calculateReadingTime(excerpt + title),
+    readingTime: calculateReadingTime(`${excerpt} ${title}`),
   };
 }
 
@@ -396,7 +412,7 @@ function processBlock(block: any): NotionBlock | null {
     case 'image': {
       const imgUrl =
         block.image?.type === 'external'
-          ? block.image.external.url
+          ? block.image.external?.url || ''
           : block.image?.file?.url || '';
       const caption = getRichTextValue(block.image?.caption);
       return {
@@ -416,6 +432,7 @@ function processBlock(block: any): NotionBlock | null {
     case 'callout':
       return {
         type: 'callout',
+        icon: block.callout?.icon?.emoji || '💡',
         content: getRichTextValue(block.callout?.rich_text),
       };
 
@@ -537,7 +554,8 @@ function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
       },
       {
         type: 'callout',
-        content: '💡 Rekomendasi IDAI & WHO: MPASI harus tepat waktu (usia 6 bulan), adekuat (memenuhi kebutuhan gizi makro & mikro), aman dan higienis, serta diberikan dengan cara yang responsif (responsive feeding).',
+        icon: '💡',
+        content: 'Rekomendasi IDAI & WHO: MPASI harus tepat waktu (usia 6 bulan), adekuat (memenuhi kebutuhan gizi makro & mikro), aman dan higienis, serta diberikan dengan cara yang responsif (responsive feeding).',
       },
       {
         type: 'heading',
@@ -615,7 +633,8 @@ function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
       },
       {
         type: 'callout',
-        content: '⏱️ Waktu Persiapan: 5 Menit | Tekstur: Puree Lembut | Usia: 6 Bulan ke Atas | Porsi: 1 Kali Makan',
+        icon: '⏱️',
+        content: 'Waktu Persiapan: 5 Menit | Tekstur: Puree Lembut | Usia: 6 Bulan ke Atas | Porsi: 1 Kali Makan',
       },
       {
         type: 'heading',
@@ -640,24 +659,24 @@ function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
         content: 'Langkah-Langkah Pembuatan',
       },
       {
-        type: 'list_item',
-        content: '1. Belah alpukat, buang bijinya, dan kerok daging buahnya dengan sendok bersih ke dalam mangkok.',
+        type: 'numbered_item',
+        content: 'Belah alpukat, buang bijinya, dan kerok daging buahnya dengan sendok bersih ke dalam mangkok.',
       },
       {
-        type: 'list_item',
-        content: '2. Kupas pisang, potong kecil-kecil, lalu masukkan bersama potongan alpukat.',
+        type: 'numbered_item',
+        content: 'Kupas pisang, potong kecil-kecil, lalu masukkan bersama potongan alpukat.',
       },
       {
-        type: 'list_item',
-        content: '3. Lumatkan kedua bahan menggunakan garpu hingga halus atau blender sebentar untuk hasil super lembut.',
+        type: 'numbered_item',
+        content: 'Lumatkan kedua bahan menggunakan garpu hingga halus atau blender sebentar untuk hasil super lembut.',
       },
       {
-        type: 'list_item',
-        content: '4. Tuang ASI atau susu formula sedikit demi sedikit sambil diaduk rata sampai kekentalan yang pas.',
+        type: 'numbered_item',
+        content: 'Tuang ASI atau susu formula sedikit demi sedikit sambil diaduk rata sampai kekentalan yang pas.',
       },
       {
-        type: 'list_item',
-        content: '5. Sajikan segera kepada si Kecil dalam kondisi segar agar tidak teroksidasi berubah warna.',
+        type: 'numbered_item',
+        content: 'Sajikan segera kepada si Kecil dalam kondisi segar agar tidak teroksidasi berubah warna.',
       },
     ];
   }
@@ -710,7 +729,8 @@ function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
       },
       {
         type: 'callout',
-        content: '✨ Metode Kombinasi (Mixed Feeding): Anda tidak harus memilih satu metode secara kaku! Dokter anak banyak menyarankan kombinasi: berikan makanan utama berkalori tinggi dengan sendok, sambil menyajikan finger food lunak untuk dieksplorasi si Kecil.',
+        icon: '✨',
+        content: 'Metode Kombinasi (Mixed Feeding): Anda tidak harus memilih satu metode secara kaku! Dokter anak banyak menyarankan kombinasi: berikan makanan utama berkalori tinggi dengan sendok, sambil menyajikan finger food lunak untuk dieksplorasi si Kecil.',
       },
     ];
   }
@@ -733,24 +753,24 @@ function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
         content: '5 Penyebab Paling Sering Terjadi',
       },
       {
-        type: 'list_item',
-        content: '1. Tumbuh Gigi (Teething): Gusi ngilu dan bengkak membuat sentuhan sendok atau makanan terasa sakit.',
+        type: 'numbered_item',
+        content: 'Tumbuh Gigi (Teething): Gusi ngilu dan bengkak membuat sentuhan sendok atau makanan terasa sakit.',
       },
       {
-        type: 'list_item',
-        content: '2. Terlalu Lama di Tekstur Halus: Bayi bosan dengan bubur saring saat sensoriknya sudah ingin mengunyah tekstur cincang.',
+        type: 'numbered_item',
+        content: 'Terlalu Lama di Tekstur Halus: Bayi bosan dengan bubur saring saat sensoriknya sudah ingin mengunyah tekstur cincang.',
       },
       {
-        type: 'list_item',
-        content: '3. Jadwal Minum Susu Terlalu Dekat: Bayi masih kenyang saat jam makan utama karena baru minum susu 30 menit sebelumnya.',
+        type: 'numbered_item',
+        content: 'Jadwal Minum Susu Terlalu Dekat: Bayi masih kenyang saat jam makan utama karena baru minum susu 30 menit sebelumnya.',
       },
       {
-        type: 'list_item',
-        content: '4. Trauma Feeding Force: Dipaksa makan, dicekoki, atau suasana makan penuh omelan dan ketegangan.',
+        type: 'numbered_item',
+        content: 'Trauma Feeding Force: Dipaksa makan, dicekoki, atau suasana makan penuh omelan dan ketegangan.',
       },
       {
-        type: 'list_item',
-        content: '5. Makanan Kurang Gurih Alami: Tidak menggunakan bumbu aromatik (bawang putih, daun salam, kaldu hewani murni).',
+        type: 'numbered_item',
+        content: 'Makanan Kurang Gurih Alami: Tidak menggunakan bumbu aromatik (bawang putih, daun salam, kaldu hewani murni).',
       },
       {
         type: 'heading',
@@ -771,7 +791,8 @@ function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
       },
       {
         type: 'callout',
-        content: '❤️ Kunci Utama: Sabar dan konsisten. Pemberian makan adalah proses belajar, bukan perlombaan piring bersih.',
+        icon: '❤️',
+        content: 'Kunci Utama: Sabar dan konsisten. Pemberian makan adalah proses belajar, bukan perlombaan piring bersih.',
       },
     ];
   }
@@ -807,7 +828,8 @@ function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
       },
       {
         type: 'callout',
-        content: '❄️ Standar Suhu Freezer: Simpan pada suhu -18°C (tahan 1-2 bulan). Jangan pernah membekukan kembali makanan yang sudah dicairkan (thawed)!',
+        icon: '❄️',
+        content: 'Standar Suhu Freezer: Simpan pada suhu -18°C (tahan 1-2 bulan). Jangan pernah membekukan kembali makanan yang sudah dicairkan (thawed)!',
       },
     ];
   }
@@ -829,24 +851,25 @@ function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
       content: 'Checklist Wajib Sebelum Membeli High Chair',
     },
     {
-      type: 'list_item',
-      content: '1. Pijakan Kaki (Footrest) Kokoh & Adjustable: Menopang kaki agar sirkulasi darah lancar dan diafragma pernapasan stabil.',
+      type: 'numbered_item',
+      content: 'Pijakan Kaki (Footrest) Kokoh & Adjustable: Menopang kaki agar sirkulasi darah lancar dan diafragma pernapasan stabil.',
     },
     {
-      type: 'list_item',
-      content: '2. Sabuk Pengaman (5-Point Harness): Mengunci bayi dengan aman agar tidak tergelincir atau berdiri tiba-tiba.',
+      type: 'numbered_item',
+      content: 'Sabuk Pengaman (5-Point Harness): Mengunci bayi dengan aman agar tidak tergelincir atau berdiri tiba-tiba.',
     },
     {
-      type: 'list_item',
-      content: '3. Meja Makan (Tray) yang Mudah Dicuci: Bahan food-grade BPA-free tanpa celah sempit yang memerangkap sisa makanan basi.',
+      type: 'numbered_item',
+      content: 'Meja Makan (Tray) yang Mudah Dicuci: Bahan food-grade BPA-free tanpa celah sempit yang memerangkap sisa makanan basi.',
     },
     {
-      type: 'list_item',
-      content: '4. Struktur Kaki Kursi Segitiga Stabil: Anti-guling saat bayi bergerak aktif di kursi.',
+      type: 'numbered_item',
+      content: 'Struktur Kaki Kursi Segitiga Stabil: Anti-guling saat bayi bergerak aktif di kursi.',
     },
     {
       type: 'callout',
-      content: '💡 Tips Hemat: Kursi makan plastik sederhana tetap sangat fungsional asalkan dipasangi footrest modifikasi jika belum memiliki pijakan kaki bawaan pabrik.',
+      icon: '💡',
+      content: 'Tips Hemat: Kursi makan plastik sederhana tetap sangat fungsional asalkan dipasangi footrest modifikasi jika belum memiliki pijakan kaki bawaan pabrik.',
     },
   ];
 }

@@ -13,6 +13,7 @@ import {
   getPostBySlug,
   getPageBlocks,
   getRelatedPosts,
+  toSafeISOString,
   type NotionBlock,
 } from '../../lib/notion';
 
@@ -56,14 +57,44 @@ const breadcrumbItems = [
 // Estimasi reading time dari blocks
 function countWordsFromBlocks(blocks: NotionBlock[]): number {
   return blocks.reduce((count, block) => {
-    return count + (block.content?.split(' ').length || 0);
+    const trimmed = block.content?.trim();
+    return count + (trimmed ? trimmed.split(/\s+/).length : 0);
   }, 0);
 }
 const wordCount = countWordsFromBlocks(blocks);
 const readingTime = Math.max(post.readingTime, Math.ceil(wordCount / 225));
 
-// Format tanggal untuk structured data
-const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISOString();
+// Format tanggal untuk structured data secara aman
+const dateISO = toSafeISOString(post.date);
+
+// Kelompokkan item list berurutan agar dirender dalam satu <ul> atau <ol>
+type RenderItem =
+  | { kind: 'bullet_list'; items: NotionBlock[] }
+  | { kind: 'numbered_list'; items: NotionBlock[] }
+  | { kind: 'block'; block: NotionBlock };
+
+const renderItems: RenderItem[] = [];
+for (const block of blocks) {
+  const prev = renderItems[renderItems.length - 1];
+  if (block.type === 'list_item') {
+    if (prev?.kind === 'bullet_list') {
+      prev.items.push(block);
+    } else {
+      renderItems.push({ kind: 'bullet_list', items: [block] });
+    }
+  } else if (block.type === 'numbered_item') {
+    if (prev?.kind === 'numbered_list') {
+      prev.items.push(block);
+    } else {
+      renderItems.push({ kind: 'numbered_list', items: [block] });
+    }
+  } else {
+    renderItems.push({ kind: 'block', block });
+  }
+}
+
+const siteUrl = Astro.site?.origin || 'https://mangkokkecil.vercel.app';
+const articleUrl = `${siteUrl}/blog/${post.slug}`;
 ---
 
 <Layout
@@ -171,13 +202,32 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
 
         <!-- ===== NOTION CONTENT RENDERER ===== -->
         <div class="prose-blog" itemprop="articleBody">
-          {blocks.length > 0 ? (
-            blocks.map((block) => {
+          {renderItems.length > 0 ? (
+            renderItems.map((entry) => {
+              if (entry.kind === 'bullet_list') {
+                return (
+                  <ul class="list-disc list-outside ml-6 mb-4 space-y-2">
+                    {entry.items.map((item) => (
+                      <li class="text-base md:text-lg text-gray-700 dark:text-gray-300">{item.content}</li>
+                    ))}
+                  </ul>
+                );
+              }
+
+              if (entry.kind === 'numbered_list') {
+                return (
+                  <ol class="list-decimal list-outside ml-6 mb-4 space-y-2">
+                    {entry.items.map((item) => (
+                      <li class="text-base md:text-lg text-gray-700 dark:text-gray-300">{item.content}</li>
+                    ))}
+                  </ol>
+                );
+              }
+
+              const block = entry.block;
               switch (block.type) {
                 case 'heading':
-                  if (block.level === 1) {
-                    return <h1 class="text-3xl font-display font-bold mt-8 mb-4 text-brand-text dark:text-gray-100">{block.content}</h1>;
-                  } else if (block.level === 2) {
+                  if (block.level === 1 || block.level === 2) {
                     return <h2 class="text-2xl font-display font-bold mt-8 mb-4 text-brand-text dark:text-gray-100">{block.content}</h2>;
                   } else {
                     return <h3 class="text-xl font-display font-semibold mt-6 mb-3 text-brand-text dark:text-gray-200">{block.content}</h3>;
@@ -197,36 +247,24 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
                     </blockquote>
                   );
 
-                case 'list_item':
-                  return (
-                    <ul class="list-disc list-outside ml-6 mb-2">
-                      <li class="text-base md:text-lg text-gray-700 dark:text-gray-300 mb-1">{block.content}</li>
-                    </ul>
-                  );
-
-                case 'numbered_item':
-                  return (
-                    <ol class="list-decimal list-outside ml-6 mb-2">
-                      <li class="text-base md:text-lg text-gray-700 dark:text-gray-300 mb-1">{block.content}</li>
-                    </ol>
-                  );
-
-                case 'code':
+                case 'code': {
+                  const hasLang = Boolean(block.language && block.language !== 'plain text');
                   return (
                     <div class="my-6">
-                      {block.language && block.language !== 'plain text' && (
+                      {hasLang && (
                         <div class="bg-gray-700 text-gray-300 text-xs px-4 py-1 rounded-t-xl font-mono">
                           {block.language}
                         </div>
                       )}
-                      <pre class="bg-gray-900 dark:bg-gray-950 text-gray-100 rounded-b-2xl rounded-tr-2xl p-6 overflow-x-auto text-sm">
+                      <pre class={`bg-gray-900 dark:bg-gray-950 text-gray-100 p-6 overflow-x-auto text-sm ${hasLang ? 'rounded-b-2xl rounded-tr-2xl' : 'rounded-2xl'}`}>
                         <code>{block.content}</code>
                       </pre>
                     </div>
                   );
+                }
 
                 case 'image':
-                  return (
+                  return block.url ? (
                     <figure class="my-8">
                       <img
                         src={block.url}
@@ -240,7 +278,7 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
                         </figcaption>
                       )}
                     </figure>
-                  );
+                  ) : null;
 
                 case 'divider':
                   return <hr class="border-gray-200 dark:border-gray-700 my-8" />;
@@ -248,8 +286,8 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
                 case 'callout':
                   return (
                     <div class="bg-brand-cta/10 border border-brand-cta/30 rounded-2xl p-5 my-6 flex gap-3">
-                      <span class="text-xl flex-shrink-0">💡</span>
-                      <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">{block.content}</p>
+                      <span class="text-xl flex-shrink-0" aria-hidden="true">{block.icon || '💡'}</span>
+                      <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-0">{block.content}</p>
                     </div>
                   );
 
@@ -260,7 +298,7 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
                         type="checkbox"
                         checked={block.checked}
                         disabled
-                        class="mt-1 rounded accent-brand-cta"
+                        class="mt-1.5 rounded accent-brand-cta"
                         aria-label={block.content}
                       />
                       <span class={`text-base text-gray-700 dark:text-gray-300 ${block.checked ? 'line-through text-gray-400' : ''}`}>
@@ -302,7 +340,7 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
           </p>
           <div class="flex flex-wrap gap-3">
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Baca artikel ini dari MangkokKecil: ${post.title} - https://mangkokkecil.vercel.app/blog/${post.slug}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`Baca artikel ini dari MangkokKecil: ${post.title} - ${articleUrl}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               class="flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
@@ -310,7 +348,9 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
               📱 WhatsApp
             </a>
             <button
-              onclick={`navigator.clipboard.writeText('https://mangkokkecil.vercel.app/blog/${post.slug}').then(() => alert('Link berhasil disalin!'))`}
+              type="button"
+              id="copy-link-btn"
+              data-url={articleUrl}
               class="flex items-center gap-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-brand-text dark:text-gray-200 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
             >
               🔗 Salin Link
@@ -318,16 +358,30 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
           </div>
         </div>
 
-        <!-- ===== CTA KOMENTAR ===== -->
+        <!-- ===== CTA KOMUNITAS ===== -->
         <div class="mt-8 cta-section">
           <div class="relative z-10">
             <p class="font-display font-extrabold text-xl text-brand-text mb-2">
               Setiap ibu pasti pernah frustasi menghadapi fase GTM. 😤
             </p>
-            <p class="text-brand-text/80 text-sm mb-4">
-              Apa menu penyelamat andalan Ibu saat si Kecil menolak makan? 
-              <strong>Bagikan cerita dan resep rahasia Ibu di kolom komentar, yuk!</strong>
+            <p class="text-brand-text/80 text-sm mb-5">
+              Apa menu penyelamat andalan Ibu saat si Kecil menolak makan?
+              <strong>Bagikan cerita dan resep rahasia Ibu bersama komunitas MangkokKecil, yuk!</strong>
             </p>
+            <div class="flex flex-wrap gap-3 justify-center">
+              <a
+                href="/blog?tag=GTM"
+                class="inline-flex items-center gap-2 bg-brand-text text-white font-bold px-5 py-2.5 rounded-xl hover:bg-brand-text/90 transition-colors text-sm"
+              >
+                😤 Baca Artikel GTM
+              </a>
+              <a
+                href="/kontak?topik=kolaborasi"
+                class="inline-flex items-center gap-2 bg-white/90 text-brand-text font-bold px-5 py-2.5 rounded-xl hover:bg-white transition-colors text-sm"
+              >
+                🍲 Kirim Resep & Cerita
+              </a>
+            </div>
           </div>
         </div>
       </article>
@@ -374,10 +428,11 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
             <p class="text-xs text-gray-400 mb-4 leading-relaxed">
               Daftar newsletter dan dapatkan artikel terbaru setiap minggu langsung di inbox kamu.
             </p>
-            <form class="space-y-3" aria-label="Newsletter sidebar">
+            <form class="space-y-3" aria-label="Newsletter sidebar" data-newsletter-form>
               <label for="sidebar-newsletter-email" class="sr-only">Email kamu</label>
               <input
                 id="sidebar-newsletter-email"
+                name="email"
                 type="email"
                 placeholder="email@kamu.com"
                 required
@@ -388,6 +443,7 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
               <button type="submit" class="btn-primary w-full justify-center text-sm">
                 Daftar Gratis ✨
               </button>
+              <p class="hidden text-xs font-medium text-green-600 dark:text-green-400" data-newsletter-feedback role="status"></p>
             </form>
           </div>
         </div>
@@ -401,11 +457,34 @@ const dateISO = post.date ? new Date(post.date).toISOString() : new Date().toISO
           Artikel Terkait yang Mungkin Kamu Suka
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {relatedPosts.map((post, i) => (
-            <BlogCard post={post} index={i} />
+          {relatedPosts.map((related, i) => (
+            <BlogCard post={related} index={i} />
           ))}
         </div>
       </section>
     )}
   </div>
 </Layout>
+
+<script>
+  const copyBtn = document.getElementById('copy-link-btn') as HTMLButtonElement | null;
+  copyBtn?.addEventListener('click', async () => {
+    const url = copyBtn.dataset.url || window.location.href;
+    const originalText = '🔗 Salin Link';
+    try {
+      await navigator.clipboard.writeText(url);
+      copyBtn.textContent = '✅ Link Disalin!';
+    } catch {
+      const input = document.createElement('input');
+      input.value = url;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      copyBtn.textContent = '✅ Link Disalin!';
+    }
+    setTimeout(() => {
+      copyBtn.textContent = originalText;
+    }, 2000);
+  });
+</script>

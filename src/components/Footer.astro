@@ -85,10 +85,10 @@
           {[
             { label: 'Resep MPASI', href: '/blog?tag=Resep+MPASI' },
             { label: 'MPASI 6 Bulan', href: '/blog?tag=MPASI+6+Bulan' },
-            { label: 'Panduan Gizi', href: '/blog?tag=Panduan+Gizi' },
+            { label: 'Gizi Bayi', href: '/blog?tag=Gizi+Bayi' },
             { label: 'Mengatasi GTM', href: '/blog?tag=GTM' },
             { label: 'BLW & Metode Makan', href: '/blog?tag=BLW' },
-            { label: 'Perlengkapan MPASI', href: '/blog?tag=Perlengkapan' },
+            { label: 'Perlengkapan MPASI', href: '/blog?tag=Perlengkapan+MPASI' },
             { label: 'Meal Prep', href: '/blog?tag=Meal+Prep' },
           ].map((link) => (
             <li>
@@ -156,11 +156,12 @@
         </p>
 
         <!-- Form Newsletter -->
-        <form class="flex flex-col gap-3" aria-label="Formulir newsletter">
+        <form class="flex flex-col gap-3" aria-label="Formulir newsletter" data-newsletter-form>
           <div>
             <label for="newsletter-email" class="sr-only">Alamat email</label>
             <input
               id="newsletter-email"
+              name="email"
               type="email"
               placeholder="email@kamu.com"
               required
@@ -176,6 +177,7 @@
           >
             ✉️ Daftar Gratis
           </button>
+          <p class="hidden text-xs font-medium text-green-400" data-newsletter-feedback role="status"></p>
         </form>
 
         <!-- Trust indicators -->

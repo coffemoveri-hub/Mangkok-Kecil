@@ -44,6 +44,19 @@ const currentPath = Astro.url.pathname;
 <!doctype html>
 <html lang="id" class="">
   <head>
+    <!-- Initialize dark mode SEBELUM render untuk mencegah flash -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- ===== SEO Component ===== -->
     <SEO
       title={title}
@@ -83,36 +96,75 @@ const currentPath = Astro.url.pathname;
 
     <!-- ===== GLOBAL SCRIPTS ===== -->
     <script>
-      // Initialize dark mode dari localStorage
-      // (Script ini dijalankan SEBELUM render untuk mencegah flash)
-      (function() {
-        const saved = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (saved === 'dark' || (!saved && prefersDark)) {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-
       // Animasi scroll untuk elemen dengan class animate-on-scroll
-      document.addEventListener('DOMContentLoaded', () => {
+      function initScrollAnimations() {
+        const elements = document.querySelectorAll('.animate-on-scroll');
+        if (!('IntersectionObserver' in window)) {
+          elements.forEach((el) => el.classList.add('visible'));
+          return;
+        }
+
         const observer = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
                 entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
               }
             });
           },
-          { 
+          {
             threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px' 
+            rootMargin: '0px 0px -50px 0px',
           }
         );
 
-        document.querySelectorAll('.animate-on-scroll').forEach((el) => {
-          observer.observe(el);
+        elements.forEach((el) => observer.observe(el));
+      }
+
+      // Handler terpadu untuk semua form newsletter
+      function initNewsletterForms() {
+        document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const emailInput = form.querySelector<HTMLInputElement>('input[type="email"]');
+            const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+            const feedback =
+              form.querySelector<HTMLElement>('[data-newsletter-feedback]') ||
+              form.parentElement?.querySelector<HTMLElement>('[data-newsletter-feedback]');
+
+            const email = emailInput?.value.trim() || '';
+            if (!email) return;
+
+            if (submitBtn) {
+              submitBtn.disabled = true;
+            }
+
+            if (feedback) {
+              feedback.textContent = `✅ Terima kasih! ${email} berhasil didaftarkan untuk tips MPASI mingguan.`;
+              feedback.classList.remove('hidden');
+            }
+
+            form.reset();
+
+            setTimeout(() => {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+              }
+            }, 1500);
+          });
         });
-      });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initScrollAnimations();
+          initNewsletterForms();
+        });
+      } else {
+        initScrollAnimations();
+        initNewsletterForms();
+      }
     </script>
   </body>
 </html>

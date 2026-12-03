@@ -57,7 +57,7 @@ import Layout from '../layouts/Layout.astro';
     </div>
 
     <!-- Bagian 1: Kesiapan MPASI -->
-    <section id="bagian-1" class="mb-12 animate-on-scroll" aria-labelledby="section1-heading">
+    <section id="bagian-1" class="mb-12 scroll-mt-24 animate-on-scroll" aria-labelledby="section1-heading">
       <div class="flex items-start gap-4 mb-6">
         <div class="w-12 h-12 rounded-2xl bg-brand-highlight/20 flex items-center justify-center text-2xl flex-shrink-0">
           👶
@@ -100,8 +100,54 @@ import Layout from '../layouts/Layout.astro';
       </div>
     </section>
 
-    <!-- Bagian 2: Panduan Tekstur -->
-    <section id="bagian-3" class="mb-12 animate-on-scroll" aria-labelledby="section3-heading">
+    <!-- Bagian 2: Prinsip Dasar MPASI -->
+    <section id="bagian-2" class="mb-12 scroll-mt-24 animate-on-scroll" aria-labelledby="section2-heading">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-sage-100 dark:bg-sage-500/20 flex items-center justify-center text-2xl flex-shrink-0">
+          🧭
+        </div>
+        <div>
+          <span class="text-xs font-bold text-brand-cta uppercase tracking-wide">Bagian 2</span>
+          <h2 class="font-display font-bold text-2xl text-brand-text dark:text-white" id="section2-heading">
+            4 Prinsip Dasar MPASI WHO & IDAI
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {[
+          {
+            icon: '⏰',
+            title: 'Tepat Waktu',
+            desc: 'Diberikan saat ASI saja tidak lagi cukup memenuhi kebutuhan gizi bayi, yakni umumnya pada usia 6 bulan (180 hari).',
+          },
+          {
+            icon: '🥗',
+            title: 'Adekuat',
+            desc: 'Memenuhi kebutuhan energi, protein hewani, lemak, serta mikronutrien (terutama zat besi dan zink) sesuai usia.',
+          },
+          {
+            icon: '🧼',
+            title: 'Aman & Higienis',
+            desc: 'Disiapkan, dimasak, dan disimpan dengan alat serta tangan bersih, bahan matang sempurna, dan air matang.',
+          },
+          {
+            icon: '💛',
+            title: 'Diberikan Secara Responsif',
+            desc: 'Memperhatikan sinyal lapar dan kenyang bayi, tanpa paksaan maupun distraksi gawai saat makan.',
+          },
+        ].map((item) => (
+          <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-card">
+            <div class="text-2xl mb-2">{item.icon}</div>
+            <h3 class="font-display font-bold text-base text-brand-text dark:text-white mb-1">{item.title}</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Bagian 3: Panduan Tekstur -->
+    <section id="bagian-3" class="mb-12 scroll-mt-24 animate-on-scroll" aria-labelledby="section3-heading">
       <div class="flex items-start gap-4 mb-6">
         <div class="w-12 h-12 rounded-2xl bg-brand-cta/20 flex items-center justify-center text-2xl flex-shrink-0">
           🥣
@@ -168,8 +214,105 @@ import Layout from '../layouts/Layout.astro';
       </div>
     </section>
 
-    <!-- Bagian: Mengatasi GTM -->
-    <section id="bagian-7" class="mb-12 animate-on-scroll" aria-labelledby="gtm-heading">
+    <!-- Bagian 4: Komposisi Gizi Ideal -->
+    <section id="bagian-4" class="mb-12 scroll-mt-24 animate-on-scroll" aria-labelledby="section4-heading">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-brand-highlight/20 flex items-center justify-center text-2xl flex-shrink-0">
+          🍽️
+        </div>
+        <div>
+          <span class="text-xs font-bold text-brand-cta uppercase tracking-wide">Bagian 4</span>
+          <h2 class="font-display font-bold text-2xl text-brand-text dark:text-white" id="section4-heading">
+            Komposisi Gizi Ideal (Menu Lengkap)
+          </h2>
+        </div>
+      </div>
+
+      <p class="text-gray-700 dark:text-gray-300 text-base leading-relaxed mb-6">
+        Sejak hari pertama MPASI, IDAI menganjurkan pemberian <strong>menu lengkap</strong> yang memadukan karbohidrat, protein hewani, lemak tambahan, serta sayur/buah secukupnya.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {[
+          { icon: '🍚', title: 'Karbohidrat (35–45%)', desc: 'Sumber energi utama: nasi putih/merah, kentang, ubi, jagung, oat, atau pasta lembut.' },
+          { icon: '🍗', title: 'Protein Hewani (Wajib Ada)', desc: 'Kaya zat besi heme dan asam amino esensial: hati ayam, daging sapi, telur, ikan kembung, salmon, ayam.' },
+          { icon: '🧈', title: 'Lemak Tambahan', desc: 'Penting untuk perkembangan otak dan tambahan kalori: minyak kelapa, santan matang, unsalted butter, EVOO.' },
+          { icon: '🥦', title: 'Sayur, Buah & Protein Nabati', desc: 'Pengenalan rasa dan serat dalam porsi seimbang (jangan terlalu dominan agar tidak membuat bayi cepat kenyang).' },
+        ].map((gizi) => (
+          <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xl">{gizi.icon}</span>
+              <h3 class="font-display font-bold text-base text-brand-text dark:text-white">{gizi.title}</h3>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{gizi.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Bagian 5: Mengenali Tanda Alergi -->
+    <section id="bagian-5" class="mb-12 scroll-mt-24 animate-on-scroll" aria-labelledby="section5-heading">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-2xl flex-shrink-0">
+          🩺
+        </div>
+        <div>
+          <span class="text-xs font-bold text-brand-cta uppercase tracking-wide">Bagian 5</span>
+          <h2 class="font-display font-bold text-2xl text-brand-text dark:text-white" id="section5-heading">
+            Mengenali Tanda Alergi Makanan
+          </h2>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 space-y-4">
+        <p class="text-sm md:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+          Perkenalkan makanan berpotensi alergen (seperti telur, ikan, seafood, produk susu, dan kacang yang dihaluskan) satu per satu di pagi atau siang hari agar mudah dipantau selama 2–3 hari.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/30">
+            <p class="font-bold text-amber-800 dark:text-amber-300 mb-1">Reaksi Ringan–Sedang</p>
+            <p class="text-amber-700 dark:text-amber-200/80">Ruam merah/biduran di sekitar mulut atau badan, gatal, muntah berulang, atau diare.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/30">
+            <p class="font-bold text-red-800 dark:text-red-300 mb-1">Segera ke IGD Jika:</p>
+            <p class="text-red-700 dark:text-red-200/80">Bibir/wajah bengkak, sesak napas, suara serak, atau bayi tampak sangat lemas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 6: BLW vs Spoon-Feeding -->
+    <section id="bagian-6" class="mb-12 scroll-mt-24 animate-on-scroll" aria-labelledby="section6-heading">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-brand-card dark:bg-gray-800 flex items-center justify-center text-2xl flex-shrink-0">
+          🤲
+        </div>
+        <div>
+          <span class="text-xs font-bold text-brand-cta uppercase tracking-wide">Bagian 6</span>
+          <h2 class="font-display font-bold text-2xl text-brand-text dark:text-white" id="section6-heading">
+            BLW vs Spoon-Feeding: Mana yang Lebih Baik?
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700">
+          <h3 class="font-display font-bold text-base text-brand-text dark:text-white mb-2">🥄 Spoon-Feeding</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            Memudahkan orang tua memantau asupan kalori dan zat besi di awal MPASI. Pastikan tekstur tetap dinaikkan bertahap sesuai usia agar bayi terlatih mengunyah.
+          </p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700">
+          <h3 class="font-display font-bold text-base text-brand-text dark:text-white mb-2">🥕 Baby-Led Weaning (BLW)</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            Melatih kemandirian dan motorik halus dengan finger food lunak. Kombinasi keduanya (<em>mixed feeding</em>) sering menjadi jalan tengah paling praktis.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 7: Mengatasi GTM -->
+    <section id="bagian-7" class="mb-12 scroll-mt-24 animate-on-scroll" aria-labelledby="gtm-heading">
       <div class="flex items-start gap-4 mb-6">
         <div class="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-2xl flex-shrink-0">
           😤
@@ -206,6 +349,42 @@ import Layout from '../layouts/Layout.astro';
             </div>
           </div>
         ))}
+      </div>
+    </section>
+
+    <!-- Bagian 8: Tips Penyimpanan MPASI -->
+    <section id="bagian-8" class="mb-12 scroll-mt-24 animate-on-scroll" aria-labelledby="section8-heading">
+      <div class="flex items-start gap-4 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-2xl flex-shrink-0">
+          ❄️
+        </div>
+        <div>
+          <span class="text-xs font-bold text-brand-cta uppercase tracking-wide">Bagian 8</span>
+          <h2 class="font-display font-bold text-2xl text-brand-text dark:text-white" id="section8-heading">
+            Tips Penyimpanan MPASI yang Aman
+          </h2>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700">
+        <ul class="space-y-3 text-sm md:text-base text-gray-600 dark:text-gray-300">
+          <li class="flex items-start gap-2.5">
+            <span>🕒</span>
+            <span><strong>Suhu Ruang:</strong> Makanan matang maksimal bertahan 2 jam di suhu ruang sebelum dibuang.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span>🧊</span>
+            <span><strong>Chiller Kulkas (&le;4°C):</strong> Simpan dalam wadah kaca/BPA-free tertutup rapat, tahan 1–2 hari.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span>❄️</span>
+            <span><strong>Freezer (-18°C):</strong> Bagi per porsi sekali makan (tahan 1–2 bulan). Jangan membekukan ulang makanan yang sudah dicairkan.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span>🔥</span>
+            <span><strong>Penghangatan:</strong> Panaskan hanya porsi yang akan dimakan hingga hangat merata, lalu dinginkan hingga suhu aman sebelum disuapkan.</span>
+          </li>
+        </ul>
       </div>
     </section>
 

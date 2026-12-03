@@ -15,22 +15,10 @@ const allPosts = await getAllPosts();
 // Ambil semua tags unik dari semua post
 const allTags = [...new Set(allPosts.flatMap((p) => p.tags))].sort();
 
-// Cek filter tag dari URL query (?tag=xxx)
-const selectedTag = Astro.url.searchParams.get('tag') || '';
-
-// Filter post berdasarkan tag jika ada
-const filteredPosts = selectedTag
-  ? allPosts.filter((p) => p.tags.some((t) => t.toLowerCase() === selectedTag.toLowerCase()))
-  : allPosts;
-
-// SEO
-const pageTitle = selectedTag
-  ? `Artikel ${selectedTag} | Blog MPASI MangkokKecil`
-  : 'Blog MPASI - Panduan Lengkap & Resep Bayi | MangkokKecil';
-
-const pageDescription = selectedTag
-  ? `Kumpulan artikel dan panduan seputar ${selectedTag} untuk bayi dan ibu muda Indonesia. Terpercaya, praktis, dan berbasis riset.`
-  : 'Blog MPASI terlengkap untuk ibu muda Indonesia. Temukan resep bayi, panduan gizi, tips mengatasi GTM, panduan BLW, dan ulasan perlengkapan MPASI terbaik.';
+// SEO default (filter ?tag= ditangani secara dinamis di client untuk static build)
+const pageTitle = 'Blog MPASI - Panduan Lengkap & Resep Bayi | MangkokKecil';
+const pageDescription =
+  'Blog MPASI terlengkap untuk ibu muda Indonesia. Temukan resep bayi, panduan gizi, tips mengatasi GTM, panduan BLW, dan ulasan perlengkapan MPASI terbaik.';
 ---
 
 <Layout
@@ -47,30 +35,23 @@ const pageDescription = selectedTag
         <ol class="flex items-center gap-2" role="list">
           <li><a href="/" class="hover:text-brand-cta transition-colors">Home</a></li>
           <li aria-hidden="true">›</li>
-          <li class="text-brand-text dark:text-gray-200 font-medium">Blog</li>
-          {selectedTag && (
-            <>
-              <li aria-hidden="true">›</li>
-              <li class="text-brand-cta font-medium">{selectedTag}</li>
-            </>
-          )}
+          <li>
+            <a href="/blog" id="breadcrumb-blog-link" class="text-brand-text dark:text-gray-200 font-medium hover:text-brand-cta transition-colors">
+              Blog
+            </a>
+          </li>
+          <li id="breadcrumb-tag-sep" class="hidden" aria-hidden="true">›</li>
+          <li id="breadcrumb-tag-label" class="hidden text-brand-cta font-medium"></li>
         </ol>
       </nav>
 
       <!-- Heading -->
-      <h1 class="section-title mb-4">
-        {selectedTag ? (
-          <>Artikel tentang <span class="text-gradient">{selectedTag}</span></>
-        ) : (
-          <>Blog <span class="text-gradient">MPASI</span> 🥣</>
-        )}
+      <h1 id="blog-page-heading" class="section-title mb-4">
+        Blog <span class="text-gradient">MPASI</span> 🥣
       </h1>
 
-      <p class="section-subtitle max-w-2xl">
-        {selectedTag
-          ? `Menampilkan ${filteredPosts.length} artikel tentang ${selectedTag}`
-          : `${allPosts.length} artikel panduan MPASI untuk perjalanan tumbuh kembang si Kecil`
-        }
+      <p id="blog-page-subtitle" class="section-subtitle max-w-2xl" data-total-count={allPosts.length}>
+        {allPosts.length} artikel panduan MPASI untuk perjalanan tumbuh kembang si Kecil
       </p>
     </div>
   </div>
@@ -89,12 +70,9 @@ const pageDescription = selectedTag
           <!-- Tag: Semua -->
           <a
             href="/blog"
-            class={`tag font-semibold transition-all ${
-              !selectedTag
-                ? 'bg-brand-cta text-brand-text shadow-cta scale-105'
-                : 'hover:bg-brand-cta/20'
-            }`}
-            aria-current={!selectedTag ? 'true' : undefined}
+            data-tag-filter=""
+            class="tag tag-active font-semibold transition-all"
+            aria-current="true"
           >
             ✨ Semua Artikel
           </a>
@@ -103,12 +81,8 @@ const pageDescription = selectedTag
           {allTags.map((tag) => (
             <a
               href={`/blog?tag=${encodeURIComponent(tag)}`}
-              class={`tag transition-all ${
-                selectedTag === tag
-                  ? 'bg-brand-cta text-brand-text shadow-cta scale-105'
-                  : 'hover:bg-brand-cta/20'
-              }`}
-              aria-current={selectedTag === tag ? 'true' : undefined}
+              data-tag-filter={tag}
+              class="tag transition-all hover:bg-brand-cta/20"
             >
               {tag}
             </a>
@@ -117,35 +91,43 @@ const pageDescription = selectedTag
       </div>
 
       <!-- ===== POSTS GRID ===== -->
-      {filteredPosts.length > 0 ? (
+      {allPosts.length > 0 ? (
         <div>
-          {/* Featured post (post pertama tampil lebih besar) */}
-          {!selectedTag && filteredPosts.length > 0 && (
-            <div class="mb-8">
-              <BlogCard post={filteredPosts[0]} variant="featured" index={0} />
-            </div>
-          )}
+          {/* Featured post (tampil saat tidak ada filter tag) */}
+          <div id="featured-post-wrapper" class="mb-8">
+            <BlogCard post={allPosts[0]} variant="featured" index={0} />
+          </div>
 
-          {/* Grid post lainnya */}
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {(selectedTag ? filteredPosts : filteredPosts.slice(1)).map((post, i) => (
-              <BlogCard post={post} index={i + 1} />
+          {/* Grid semua post (post pertama disembunyikan saat tidak ada filter agar tidak duplikat dengan featured) */}
+          <div id="blog-posts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            {allPosts.map((post, i) => (
+              <div
+                class={i === 0 ? 'hidden' : ''}
+                data-post-card
+                data-is-first={i === 0 ? 'true' : 'false'}
+                data-tags={JSON.stringify(post.tags)}
+              >
+                <BlogCard post={post} index={i} />
+              </div>
             ))}
           </div>
         </div>
-      ) : (
-        <!-- Empty state -->
-        <div class="text-center py-20 bg-brand-card dark:bg-gray-800 rounded-3xl">
-          <div class="text-6xl mb-4">🔍</div>
-          <h2 class="font-display font-bold text-xl text-brand-text dark:text-white mb-2">
-            Belum ada artikel untuk topik ini
-          </h2>
-          <p class="text-gray-400 text-sm mb-6">
-            Artikel sedang disiapkan. Coba topik lain atau lihat semua artikel.
-          </p>
-          <a href="/blog" class="btn-primary">Lihat Semua Artikel</a>
-        </div>
-      )}
+      ) : null}
+
+      <!-- Empty state (tampil jika belum ada artikel atau tag tidak ditemukan) -->
+      <div
+        id="blog-empty-state"
+        class={`text-center py-20 bg-brand-card dark:bg-gray-800 rounded-3xl ${allPosts.length > 0 ? 'hidden' : ''}`}
+      >
+        <div class="text-6xl mb-4">🔍</div>
+        <h2 class="font-display font-bold text-xl text-brand-text dark:text-white mb-2">
+          Belum ada artikel untuk topik ini
+        </h2>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+          Artikel sedang disiapkan. Coba topik lain atau lihat semua artikel.
+        </p>
+        <a href="/blog" data-tag-filter="" class="btn-primary">Lihat Semua Artikel</a>
+      </div>
 
       <!-- ===== CTA Newsletter ===== -->
       <div class="mt-16 bg-brand-card dark:bg-gray-800 rounded-3xl p-8 md:p-12 text-center border border-brand-highlight/20">
@@ -157,10 +139,11 @@ const pageDescription = selectedTag
           Daftar newsletter dan dapatkan artikel MPASI terbaru, resep eksklusif, 
           dan tips mingguan langsung di inbox kamu.
         </p>
-        <form class="flex flex-col sm:flex-row gap-3 max-w-sm mx-auto" aria-label="Form newsletter blog">
+        <form class="flex flex-col sm:flex-row gap-3 max-w-sm mx-auto" aria-label="Form newsletter blog" data-newsletter-form>
           <label for="blog-newsletter-email" class="sr-only">Alamat email kamu</label>
           <input
             id="blog-newsletter-email"
+            name="email"
             type="email"
             placeholder="email@kamu.com"
             required
@@ -168,12 +151,147 @@ const pageDescription = selectedTag
                    bg-white dark:bg-gray-700 text-brand-text dark:text-gray-200
                    focus:outline-none focus:border-brand-cta text-sm"
           />
-          <button type="submit" class="btn-primary whitespace-nowrap">
+          <button type="submit" class="btn-primary whitespace-nowrap justify-center">
             Daftar ✨
           </button>
         </form>
+        <p class="hidden text-xs font-medium text-green-600 dark:text-green-400 mt-3" data-newsletter-feedback role="status"></p>
       </div>
     </div>
   </section>
 
 </Layout>
+
+<script>
+  const filterLinks = document.querySelectorAll<HTMLAnchorElement>('[data-tag-filter]');
+  const featuredWrapper = document.getElementById('featured-post-wrapper');
+  const postCards = document.querySelectorAll<HTMLElement>('[data-post-card]');
+  const emptyState = document.getElementById('blog-empty-state');
+  const heading = document.getElementById('blog-page-heading');
+  const subtitle = document.getElementById('blog-page-subtitle');
+  const breadcrumbSep = document.getElementById('breadcrumb-tag-sep');
+  const breadcrumbTag = document.getElementById('breadcrumb-tag-label');
+
+  function applyTagFilter(rawTag: string) {
+    const selected = rawTag.trim();
+    const selectedLower = selected.toLowerCase();
+
+    // Update active pill state
+    let matchedDisplayTag = selected;
+    filterLinks.forEach((link) => {
+      const linkTag = link.dataset.tagFilter || '';
+      const isMatch = linkTag.toLowerCase() === selectedLower;
+      if (isMatch && linkTag) {
+        matchedDisplayTag = linkTag;
+      }
+
+      if ((selected === '' && linkTag === '') || (selected !== '' && isMatch)) {
+        link.classList.add('tag-active', 'font-semibold');
+        link.classList.remove('hover:bg-brand-cta/20');
+        link.setAttribute('aria-current', 'true');
+      } else {
+        link.classList.remove('tag-active', 'font-semibold');
+        link.classList.add('hover:bg-brand-cta/20');
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    // Toggle featured card
+    if (featuredWrapper) {
+      featuredWrapper.classList.toggle('hidden', selected !== '');
+    }
+
+    // Filter cards
+    let visibleCount = 0;
+    postCards.forEach((card) => {
+      const isFirst = card.dataset.isFirst === 'true';
+      let tags: string[] = [];
+      try {
+        tags = JSON.parse(card.dataset.tags || '[]');
+      } catch {
+        tags = [];
+      }
+
+      const matchesTag =
+        selected === ''
+          ? !isFirst
+          : tags.some((t) => t.toLowerCase() === selectedLower);
+
+      card.classList.toggle('hidden', !matchesTag);
+
+      if (matchesTag) {
+        visibleCount++;
+        card.querySelectorAll('.animate-on-scroll').forEach((el) => {
+          el.classList.add('visible');
+        });
+      }
+    });
+
+    // When showing all posts, total includes the featured card
+    const totalCount = Number(subtitle?.dataset.totalCount || '0');
+    const displayCount = selected === '' ? totalCount : visibleCount;
+
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', displayCount > 0);
+    }
+
+    if (heading) {
+      if (selected) {
+        heading.replaceChildren(
+          document.createTextNode('Artikel tentang '),
+          Object.assign(document.createElement('span'), {
+            className: 'text-gradient',
+            textContent: matchedDisplayTag,
+          })
+        );
+      } else {
+        heading.replaceChildren(
+          document.createTextNode('Blog '),
+          Object.assign(document.createElement('span'), {
+            className: 'text-gradient',
+            textContent: 'MPASI',
+          }),
+          document.createTextNode(' 🥣')
+        );
+      }
+    }
+
+    if (subtitle) {
+      subtitle.textContent = selected
+        ? `Menampilkan ${displayCount} artikel tentang ${matchedDisplayTag}`
+        : `${totalCount} artikel panduan MPASI untuk perjalanan tumbuh kembang si Kecil`;
+    }
+
+    if (breadcrumbSep && breadcrumbTag) {
+      breadcrumbSep.classList.toggle('hidden', !selected);
+      breadcrumbTag.classList.toggle('hidden', !selected);
+      breadcrumbTag.textContent = matchedDisplayTag;
+    }
+
+    document.title = selected
+      ? `Artikel ${matchedDisplayTag} | Blog MPASI MangkokKecil`
+      : 'Blog MPASI - Panduan Lengkap & Resep Bayi | MangkokKecil';
+  }
+
+  // Initial filter from URL query (?tag=...)
+  const initialTag = new URLSearchParams(window.location.search).get('tag') || '';
+  if (initialTag) {
+    applyTagFilter(initialTag);
+  }
+
+  // Client-side SPA-like filtering on tag click
+  filterLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tag = link.dataset.tagFilter || '';
+      const nextUrl = tag ? `/blog?tag=${encodeURIComponent(tag)}` : '/blog';
+      window.history.pushState({ tag }, '', nextUrl);
+      applyTagFilter(tag);
+    });
+  });
+
+  window.addEventListener('popstate', () => {
+    const tag = new URLSearchParams(window.location.search).get('tag') || '';
+    applyTagFilter(tag);
+  });
+</script>

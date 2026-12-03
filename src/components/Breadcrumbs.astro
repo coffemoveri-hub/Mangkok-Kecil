@@ -16,7 +16,7 @@ interface Props {
 
 const { items } = Astro.props;
 
-const SITE_URL = 'https://mangkokkecil.vercel.app';
+const SITE_URL = Astro.site?.origin || 'https://mangkokkecil.vercel.app';
 const SITE_NAME = 'MangkokKecil';
 
 // Buat JSON-LD schema untuk breadcrumbs
@@ -36,7 +36,7 @@ const breadcrumbSchema = {
       '@type': 'ListItem',
       position: index + 2,
       name: item.label,
-      ...(item.href ? { item: `${SITE_URL}${item.href}` } : {}),
+      ...(item.href ? { item: new URL(item.href, SITE_URL).toString() } : {}),
     })),
   ],
 };

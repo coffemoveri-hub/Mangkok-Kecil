@@ -19,9 +19,11 @@ const navItems = [
   { label: 'Kontak', href: '/kontak' },
 ];
 
+const normalizedPath = currentPath.replace(/\/$/, '') || '/';
+
 const isActive = (href: string) => {
-  if (href === '/') return currentPath === '/';
-  return currentPath.startsWith(href);
+  if (href === '/') return normalizedPath === '/';
+  return normalizedPath === href || normalizedPath.startsWith(`${href}/`);
 };
 ---
 
@@ -101,7 +103,7 @@ const isActive = (href: string) => {
         <button
           id="mobile-menu-toggle"
           class="md:hidden w-10 h-10 rounded-xl flex items-center justify-center
-                 bg-gray-100 dark:bg-gray-800 hover:bg-brand-card
+                 bg-gray-100 dark:bg-gray-800 hover:bg-brand-card dark:hover:bg-gray-700
                  transition-all duration-200"
           aria-label="Buka menu navigasi"
           aria-expanded="false"
@@ -157,17 +159,13 @@ const isActive = (href: string) => {
   const darkToggle = document.getElementById('dark-mode-toggle');
   const html = document.documentElement;
 
-  // Cek preferensi tersimpan
-  const savedTheme = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-  if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-    html.classList.add('dark');
-  }
-
   darkToggle?.addEventListener('click', () => {
     html.classList.toggle('dark');
-    localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    try {
+      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
   });
 
   // ===== MOBILE MENU TOGGLE =====
@@ -175,43 +173,61 @@ const isActive = (href: string) => {
   const mobileMenu = document.getElementById('mobile-menu');
   const hamburgerLines = document.querySelectorAll('#hamburger-icon span');
 
+  function closeMobileMenu() {
+    mobileMenu?.classList.add('hidden');
+    mobileToggle?.setAttribute('aria-expanded', 'false');
+    hamburgerLines[0]?.classList.remove('rotate-45', 'translate-y-2');
+    hamburgerLines[1]?.classList.remove('opacity-0');
+    hamburgerLines[2]?.classList.remove('-rotate-45', '-translate-y-2');
+  }
+
+  function openMobileMenu() {
+    mobileMenu?.classList.remove('hidden');
+    mobileToggle?.setAttribute('aria-expanded', 'true');
+    hamburgerLines[0]?.classList.add('rotate-45', 'translate-y-2');
+    hamburgerLines[1]?.classList.add('opacity-0');
+    hamburgerLines[2]?.classList.add('-rotate-45', '-translate-y-2');
+  }
+
   mobileToggle?.addEventListener('click', () => {
     const isOpen = !mobileMenu?.classList.contains('hidden');
-    
     if (isOpen) {
-      mobileMenu?.classList.add('hidden');
-      mobileToggle.setAttribute('aria-expanded', 'false');
-      // Reset hamburger
-      hamburgerLines[0]?.classList.remove('rotate-45', 'translate-y-2');
-      hamburgerLines[1]?.classList.remove('opacity-0');
-      hamburgerLines[2]?.classList.remove('-rotate-45', '-translate-y-2');
+      closeMobileMenu();
     } else {
-      mobileMenu?.classList.remove('hidden');
-      mobileToggle.setAttribute('aria-expanded', 'true');
-      // Animate ke X
-      hamburgerLines[0]?.classList.add('rotate-45', 'translate-y-2');
-      hamburgerLines[1]?.classList.add('opacity-0');
-      hamburgerLines[2]?.classList.add('-rotate-45', '-translate-y-2');
+      openMobileMenu();
     }
   });
 
   // ===== NAVBAR SCROLL EFFECT =====
   const navbar = document.getElementById('navbar');
-  
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 20) {
-      navbar?.classList.add('scrolled');
-    } else {
-      navbar?.classList.remove('scrolled');
-    }
-  }, { passive: true });
 
-  // Tutup mobile menu ketika klik di luar
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (window.scrollY > 20) {
+        navbar?.classList.add('scrolled');
+      } else {
+        navbar?.classList.remove('scrolled');
+      }
+    },
+    { passive: true }
+  );
+
+  // Tutup mobile menu ketika klik di luar atau tekan Escape
   document.addEventListener('click', (e) => {
-    const target = e.target as Element;
-    if (!navbar?.contains(target)) {
-      mobileMenu?.classList.add('hidden');
-      mobileToggle?.setAttribute('aria-expanded', 'false');
+    const target = e.target as Node | null;
+    if (target && !navbar?.contains(target)) {
+      closeMobileMenu();
     }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeMobileMenu();
+    }
+  });
+
+  mobileMenu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMobileMenu);
   });
 </script>

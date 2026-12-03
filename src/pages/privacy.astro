@@ -1,0 +1,49 @@
+---
+// src/pages/privacy.astro
+// Halaman Kebijakan Privasi - MangkokKecil
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Kebijakan Privasi | MangkokKecil"
+  description="Kebijakan privasi MangkokKecil mengenai pengelolaan data pengunjung, formulir kontak, dan newsletter."
+>
+  <div class="bg-gradient-to-b from-brand-card to-white dark:from-gray-800 dark:to-gray-900 pt-28 pb-12">
+    <div class="container-custom max-w-3xl text-center">
+      <h1 class="section-title mb-4">Kebijakan <span class="text-gradient">Privasi</span></h1>
+      <p class="section-subtitle">
+        Komitmen MangkokKecil dalam menjaga privasi dan kenyamanan setiap pembaca.
+      </p>
+    </div>
+  </div>
+
+  <div class="container-custom max-w-3xl py-12 space-y-8 text-gray-700 dark:text-gray-300 leading-relaxed">
+    <section>
+      <h2 class="font-display font-bold text-xl text-brand-text dark:text-white mb-3">1. Informasi yang Kami Kumpulkan</h2>
+      <p>
+        MangkokKecil hanya mengumpulkan informasi yang Anda berikan secara sukarela melalui formulir kontak atau newsletter, seperti nama dan alamat email. Kami juga menggunakan penyimpanan lokal browser (<code>localStorage</code>) untuk menyimpan preferensi tema (mode terang/gelap).
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-bold text-xl text-brand-text dark:text-white mb-3">2. Penggunaan Informasi</h2>
+      <p>
+        Informasi yang Anda kirimkan digunakan semata-mata untuk membalas pertanyaan Anda, menjalin komunikasi kolaborasi, atau mengirimkan pembaruan artikel dan panduan MPASI jika Anda mendaftar newsletter.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-bold text-xl text-brand-text dark:text-white mb-3">3. Perlindungan & Berbagi Data</h2>
+      <p>
+        Kami tidak menjual, menyewakan, atau membagikan data pribadi Anda kepada pihak ketiga tanpa persetujuan Anda, kecuali jika diwajibkan oleh hukum yang berlaku.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="font-display font-bold text-xl text-brand-text dark:text-white mb-3">4. Hubungi Kami</h2>
+      <p>
+        Jika Anda memiliki pertanyaan mengenai kebijakan privasi ini atau ingin meminta penghapusan data, silakan hubungi kami melalui halaman <a href="/kontak" class="text-brand-cta font-semibold hover:underline">Kontak</a> atau email ke <a href="mailto:halo@mangkokkecil.com" class="text-brand-cta font-semibold hover:underline">halo@mangkokkecil.com</a>.
+      </p>
+    </section>
+  </div>
+</Layout>

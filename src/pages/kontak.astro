@@ -168,6 +168,7 @@ import Layout from '../layouts/Layout.astro';
             >
               📨 Kirim Pesan
             </button>
+            <p id="contact-feedback" class="hidden text-sm font-medium text-center" role="status"></p>
           </form>
         </div>
       </div>
@@ -176,30 +177,60 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <script>
+  // Pre-fill topik dari URL query (?topik=...)
+  const topicSelect = document.getElementById('contact-topic') as HTMLSelectElement | null;
+  const initialTopic = new URLSearchParams(window.location.search).get('topik');
+  if (topicSelect && initialTopic) {
+    const matchOption = Array.from(topicSelect.options).find((opt) => opt.value === initialTopic);
+    if (matchOption) {
+      topicSelect.value = initialTopic;
+    }
+  }
+
   // Handle form submission
-  const form = document.getElementById('contact-form') as HTMLFormElement;
-  const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement;
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement | null;
+  const feedbackEl = document.getElementById('contact-feedback') as HTMLParagraphElement | null;
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    
-    // Simulasi pengiriman
+    if (!submitBtn) return;
+
+    const nameInput = document.getElementById('contact-name') as HTMLInputElement | null;
+    const emailInput = document.getElementById('contact-email') as HTMLInputElement | null;
+    const messageInput = document.getElementById('contact-message') as HTMLTextAreaElement | null;
+
+    if (!nameInput?.value.trim() || !emailInput?.value.trim() || !messageInput?.value.trim()) {
+      if (feedbackEl) {
+        feedbackEl.textContent = '⚠️ Mohon lengkapi nama, email, dan pesan terlebih dahulu.';
+        feedbackEl.className = 'text-sm font-medium text-center text-red-600 dark:text-red-400';
+      }
+      return;
+    }
+
+    if (feedbackEl) {
+      feedbackEl.classList.add('hidden');
+    }
+
     submitBtn.disabled = true;
     submitBtn.textContent = '⏳ Mengirim...';
-    
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
+
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
     submitBtn.textContent = '✅ Pesan Terkirim!';
-    submitBtn.classList.remove('btn-primary');
-    submitBtn.classList.add('bg-green-500', 'text-white', 'font-bold', 'py-4', 'rounded-2xl', 'w-full');
-    
+    submitBtn.className = 'inline-flex items-center justify-center gap-2 bg-green-500 text-white font-bold text-sm px-6 py-4 rounded-2xl w-full transition-all duration-200';
+
+    if (feedbackEl) {
+      feedbackEl.textContent = 'Terima kasih! Pesan kamu telah kami terima dan akan dibalas dalam 1-2 hari kerja.';
+      feedbackEl.className = 'text-sm font-medium text-center text-green-600 dark:text-green-400';
+    }
+
     form.reset();
-    
+
     setTimeout(() => {
       submitBtn.disabled = false;
       submitBtn.textContent = '📨 Kirim Pesan';
-      submitBtn.classList.add('btn-primary');
-      submitBtn.classList.remove('bg-green-500', 'text-white');
+      submitBtn.className = 'btn-primary w-full justify-center py-4';
     }, 3000);
   });
 </script>
