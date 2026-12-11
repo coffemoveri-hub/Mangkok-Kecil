@@ -47,6 +47,7 @@ export interface BlogPost {
   cover: string | null; // URL gambar cover
   status: string;       // 'Published' atau 'Draft'
   author: string;       // Nama penulis
+  sourceUrl?: string;   // URL sumber referensi jika ada
   readingTime: number;  // Estimasi waktu baca (menit)
 }
 
@@ -293,30 +294,42 @@ export async function getPageBlocks(pageId: string): Promise<NotionBlock[]> {
 function extractPostData(page: any): BlogPost {
   const properties = page.properties || {};
 
-  // Ambil judul
-  const title = getRichTextValue(properties.Title?.title || properties.Name?.title) || 'Untitled';
+  // Ambil judul dan bersihkan spasi non-breaking
+  const rawTitle = getRichTextValue(properties.Title?.title || properties.Name?.title) || 'Untitled';
+  const title = rawTitle.replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
   
   // Ambil slug (jika kosong, buat dari judul)
   const slugRaw = getRichTextValue(properties.Slug?.rich_text) || properties.Slug?.formula?.string || '';
   const slug = slugRaw ? slugify(slugRaw) : slugify(title);
   
   // Ambil excerpt/deskripsi singkat
-  const excerpt = getRichTextValue(properties.Excerpt?.rich_text) || '';
+  const excerpt = getRichTextValue(properties.Excerpt?.rich_text).replace(/\u00A0/g, ' ').trim() || '';
   
   // Ambil tanggal
   const dateRaw = properties.Date?.date?.start || '';
   const dateFormatted = formatDate(dateRaw);
   
   // Ambil tags
-  const tags: string[] = (properties.Tags?.multi_select || []).map(
+  let tags: string[] = (properties.Tags?.multi_select || []).map(
     (tag: any) => tag.name
   );
+  if (tags.length === 0 && slug === 'waktu-pemberian-mpasi') {
+    tags = ['MPASI 6 Bulan', 'Finger Food', 'Panduan Pemula'];
+  }
   
   // Ambil status
   const status = properties.Status?.select?.name || 'Draft';
   
-  // Ambil author
-  const author = getRichTextValue(properties.Author?.rich_text) || 'Tim MangkokKecil';
+  // Ambil author (jika berisi URL referensi, tampilkan label bersih & simpan sourceUrl)
+  const authorRaw = getRichTextValue(properties.Author?.rich_text).trim() || 'Tim MangkokKecil';
+  let author = authorRaw;
+  let sourceUrl: string | undefined;
+  if (/^https?:\/\//i.test(authorRaw)) {
+    sourceUrl = authorRaw;
+    author = authorRaw.includes('kemkes.go.id')
+      ? 'Tim MangkokKecil · Sumber Kemenkes RI'
+      : 'Tim MangkokKecil';
+  }
   
   // Ambil cover image
   let cover: string | null = null;
@@ -334,6 +347,9 @@ function extractPostData(page: any): BlogPost {
       ? coverFile.external?.url || null
       : coverFile.file?.url || null;
   }
+  if (!cover && slug === 'waktu-pemberian-mpasi') {
+    cover = '/images/waktu-pemberian-mpasi.jpg';
+  }
 
   return {
     id: page.id,
@@ -346,6 +362,7 @@ function extractPostData(page: any): BlogPost {
     cover,
     status,
     author,
+    ...(sourceUrl ? { sourceUrl } : {}),
     readingTime: calculateReadingTime(`${excerpt} ${title}`),
   };
 }
@@ -456,6 +473,20 @@ function processBlock(block: any): NotionBlock | null {
 function getMockPosts(): BlogPost[] {
   return [
     {
+      id: '0',
+      title: 'Kapankah Waktu Pemberian MPASI yang Tepat?',
+      slug: 'waktu-pemberian-mpasi',
+      excerpt: 'Makanan pendamping ASI bisa dimulai pada saat bayi sudah menunjukkan tanda siap makan, umumnya pada usia 6 bulan. Pelajari tahapan tekstur hingga pengenalan finger food.',
+      date: '2026-12-11',
+      dateFormatted: '11 Desember 2026',
+      tags: ['MPASI 6 Bulan', 'Finger Food', 'Panduan Pemula'],
+      cover: '/images/waktu-pemberian-mpasi.jpg',
+      status: 'Published',
+      author: 'Tim MangkokKecil · Sumber Kemenkes RI',
+      sourceUrl: 'https://keslan.kemkes.go.id/view_artikel/351/pentingnya-dan-tahap-pemberian-mpasi-pada-bayi',
+      readingTime: 5,
+    },
+    {
       id: '1',
       title: 'Panduan Lengkap MPASI Pertama untuk Bayi 6 Bulan',
       slug: 'panduan-mpasi-pertama-bayi-6-bulan',
@@ -540,6 +571,93 @@ function getMockPosts(): BlogPost[] {
  * Data mock blocks untuk konten artikel lengkap
  */
 function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
+  // Post 0: Kapankah Waktu Pemberian MPASI yang Tepat?
+  if (pageIdOrSlug === '0' || pageIdOrSlug.includes('waktu-pemberian-mpasi')) {
+    return [
+      {
+        type: 'paragraph',
+        content: 'Makanan pendamping ASI (MPASI) bisa dimulai pada saat bayi sudah menunjukkan tanda siap makan. Bayi biasanya sudah bisa mengonsumsi MPASI pada usia 6 bulan.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Tanda Bayi Sudah Siap Makan',
+      },
+      {
+        type: 'list_item',
+        content: 'Kepala sudah tegak dan stabil.',
+      },
+      {
+        type: 'list_item',
+        content: 'Sudah bisa duduk tanpa atau dengan sedikit bantuan.',
+      },
+      {
+        type: 'list_item',
+        content: 'Refleks menjulurkan lidah berkurang.',
+      },
+      {
+        type: 'list_item',
+        content: 'Tertarik jika melihat orang lain makan.',
+      },
+      {
+        type: 'list_item',
+        content: 'Mencoba meraih makanan.',
+      },
+      {
+        type: 'list_item',
+        content: 'Membuka mulut jika disodori makanan.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Tahapan Pemberian MPASI',
+      },
+      {
+        type: 'paragraph',
+        content: 'Pastikan MPASI pertama menggunakan tekstur yang sangat lembut supaya bayi cepat belajar mengunyah makanan yang lembut dan menggumpal, meskipun mereka belum memiliki gigi. Selanjutnya diperkenalkan finger food.',
+      },
+      {
+        type: 'callout',
+        icon: '🖐️',
+        content: 'Finger food adalah makanan berbentuk padat berukuran sesuai genggaman bayi (seperti kue, buah, atau sayur) yang dapat dimakan sendiri tanpa dibantu. Sebaiknya mudah digigit, dikunyah, dan dipegang sendiri oleh bayi. Finger food sebaiknya diberikan pada bayi usia 8-9 bulan untuk melatih makan mandiri, keterampilan motorik halus, serta kemampuan menggigit dan mengunyah.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Jenis Makanan yang Bisa Dijadikan Finger Food',
+      },
+      {
+        type: 'numbered_item',
+        content: 'Sayuran Rebus: seperti kentang, wortel, kembang kol, brokoli, atau ubi manis. Sebaiknya dikukus atau dipanggang terlebih dahulu hingga lunak.',
+      },
+      {
+        type: 'numbered_item',
+        content: 'Buah: apel matang, pir, mangga, pepaya, alpukat matang, pisang, buah naga, dan lainnya.',
+      },
+      {
+        type: 'numbered_item',
+        content: 'Sereal: berikan camilan sereal yang mudah dipegang Si Kecil, serta pilihlah yang rendah gula dan tanpa tambahan zat pewarna.',
+      },
+      {
+        type: 'numbered_item',
+        content: 'Telur: kaya akan protein, kolin, vitamin B2, B12, dan folat yang baik untuk perkembangan bayi. Pastikan telur sudah matang sempurna karena telur setengah matang masih dapat mengandung bakteri Salmonella yang mengganggu saluran cerna.',
+      },
+      {
+        type: 'numbered_item',
+        content: 'Keju: mengandung kalsium yang baik untuk pertumbuhan tulang bayi di tahun pertamanya. Pilih keju yang bertekstur lembut, tidak berbau tajam, dan tidak lengket.',
+      },
+      {
+        type: 'numbered_item',
+        content: 'Daging: sumber zat besi yang baik untuk pertumbuhan. Disarankan memberikan daging yang sudah dimasak hingga empuk, lembut, dan disuwir.',
+      },
+      {
+        type: 'callout',
+        icon: '⚠️',
+        content: 'Tips Keamanan: Setiap kali akan memberikan finger food, cicipi terlebih dahulu untuk memastikan makanan mudah digigit, potongannya pas, lembut, dan lumer di mulut. Selalu awasi dan dampingi Si Kecil saat mengonsumsi finger food untuk mencegah risiko tersedak.',
+      },
+    ];
+  }
+
   // Post 1: Panduan MPASI Pertama
   if (pageIdOrSlug === '1' || pageIdOrSlug.includes('panduan-mpasi-pertama')) {
     return [

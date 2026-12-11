@@ -8,6 +8,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
+import MpasiTimingDesign from '../../components/MpasiTimingDesign.astro';
 import {
   getAllPosts,
   getPostBySlug,
@@ -141,7 +142,18 @@ const articleUrl = `${siteUrl}/blog/${post.slug}`;
           </div>
           <div>
             <span class="font-semibold text-brand-text dark:text-gray-200 text-xs block">{post.author}</span>
-            <span class="text-xs">Tim MangkokKecil</span>
+            {post.sourceUrl ? (
+              <a
+                href={post.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs text-brand-cta hover:underline"
+              >
+                Lihat Referensi Resmi ↗
+              </a>
+            ) : (
+              <span class="text-xs">Tim MangkokKecil</span>
+            )}
           </div>
         </div>
 
@@ -199,6 +211,9 @@ const articleUrl = `${siteUrl}/blog/${post.slug}`;
             </p>
           </div>
         )}
+
+        {/* Desain visual editorial khusus untuk artikel panduan waktu pemberian MPASI */}
+        {post.slug === 'waktu-pemberian-mpasi' && <MpasiTimingDesign />}
 
         <!-- ===== NOTION CONTENT RENDERER ===== -->
         <div class="prose-blog" itemprop="articleBody">

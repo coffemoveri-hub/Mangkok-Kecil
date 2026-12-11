@@ -1,0 +1,187 @@
+---
+// src/components/MpasiTimingDesign.astro
+// ============================================================
+// Desain visual editorial khusus untuk artikel:
+// "Kapankah waktu pemberian MPASI yang tepat?"
+// ============================================================
+
+const readinessSigns = [
+  { icon: '👶', title: 'Kepala Sudah Tegak', desc: 'Bayi mampu menahan kepala dengan stabil saat duduk.' },
+  { icon: '🪑', title: 'Duduk Tanpa Bantuan', desc: 'Postur tubuh sudah cukup kuat duduk tegak di kursi makan.' },
+  { icon: '👅', title: 'Refleks Lidah Berkurang', desc: 'Refleks menjulurkan lidah (mendorong makanan keluar) mulai hilang.' },
+  { icon: '👀', title: 'Tertarik Melihat Orang Makan', desc: 'Antusias memperhatikan saat anggota keluarga sedang makan.' },
+  { icon: '🤲', title: 'Mencoba Meraih Makanan', desc: 'Koordinasi mata dan tangan mulai aktif menjangkau makanan.' },
+  { icon: '😮', title: 'Membuka Mulut Saat Disodori', desc: 'Merespons positif ketika sendok atau makanan didekatkan ke mulut.' },
+];
+
+const fingerFoods = [
+  {
+    num: '01',
+    icon: '🥦',
+    name: 'Sayuran Rebus / Kukus',
+    detail: 'Kentang, wortel, kembang kol, brokoli, atau ubi manis yang dikukus atau dipanggang hingga lunak.',
+    badge: 'Kaya Serat & Vitamin',
+    accent: 'border-sage-300 bg-sage-50/70 dark:bg-sage-500/10',
+  },
+  {
+    num: '02',
+    icon: '🥑',
+    name: 'Buah Matang Lembut',
+    detail: 'Apel matang, pir, mangga, pepaya, alpukat matang, pisang, hingga buah naga potong.',
+    badge: 'Manis Alami',
+    accent: 'border-brand-cta/40 bg-cream-50 dark:bg-amber-500/10',
+  },
+  {
+    num: '03',
+    icon: '🥣',
+    name: 'Sereal Bayi',
+    detail: 'Pilih camilan sereal yang mudah digenggam, rendah gula, serta bebas tambahan zat pewarna.',
+    badge: 'Rendah Gula',
+    accent: 'border-brand-highlight/50 bg-brand-highlight/10 dark:bg-brand-highlight/10',
+  },
+  {
+    num: '04',
+    icon: '🥚',
+    name: 'Telur Matang Sempurna',
+    detail: 'Kaya protein, kolin, vitamin B2, B12, dan folat. Pastikan matang sempurna agar bebas bakteri Salmonella.',
+    badge: 'Wajib Matang',
+    accent: 'border-amber-300 bg-amber-50/70 dark:bg-amber-500/10',
+  },
+  {
+    num: '05',
+    icon: '🧀',
+    name: 'Keju Lembut',
+    detail: 'Sumber kalsium untuk pertumbuhan tulang. Pilih keju bertekstur lembut, tidak berbau tajam, dan tidak lengket.',
+    badge: 'Tinggi Kalsium',
+    accent: 'border-yellow-300 bg-yellow-50/70 dark:bg-yellow-500/10',
+  },
+  {
+    num: '06',
+    icon: '🥩',
+    name: 'Daging Empuk Disuwir',
+    detail: 'Sumber zat besi penting untuk pertumbuhan. Masak hingga benar-benar empuk, lembut, lalu suwir kecil.',
+    badge: 'Sumber Zat Besi',
+    accent: 'border-rose-200 bg-rose-50/70 dark:bg-rose-500/10',
+  },
+];
+---
+
+<section class="my-8 space-y-8 not-prose" aria-label="Desain ringkasan visual artikel MPASI">
+  <!-- Ringkasan Cepat (4 Metrik Utama) -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    {[
+      { label: 'Usia Mulai MPASI', value: '6 Bulan', icon: '📅' },
+      { label: 'Tekstur Awal', value: 'Sangat Lembut', icon: '🥣' },
+      { label: 'Usia Finger Food', value: '8–9 Bulan', icon: '🖐️' },
+      { label: 'Keamanan', value: 'Wajib Diawasi', icon: '🛡️' },
+    ].map((stat) => (
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-card text-center">
+        <div class="text-2xl mb-1" aria-hidden="true">{stat.icon}</div>
+        <p class="text-[11px] uppercase tracking-wide text-gray-400 font-semibold">{stat.label}</p>
+        <p class="font-display font-bold text-sm md:text-base text-brand-text dark:text-white mt-0.5">{stat.value}</p>
+      </div>
+    ))}
+  </div>
+
+  <!-- Kartu 1: 6 Tanda Bayi Siap Makan -->
+  <div class="bg-gradient-to-br from-brand-card via-white to-brand-highlight/15 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 rounded-3xl p-6 md:p-8 border border-brand-highlight/30 shadow-card">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div>
+        <span class="tag-cta text-xs font-bold mb-2">Checklist Kesiapan</span>
+        <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white">
+          6 Tanda Bayi Siap Mulai MPASI
+        </h2>
+      </div>
+      <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-gray-700 text-brand-text dark:text-gray-200 border border-gray-100 dark:border-gray-600">
+        Umumnya di usia 6 bulan
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {readinessSigns.map((sign) => (
+        <div class="flex items-start gap-3 bg-white/90 dark:bg-gray-900/60 rounded-2xl p-3.5 border border-white dark:border-gray-700">
+          <span class="w-9 h-9 rounded-xl bg-brand-cta/15 flex items-center justify-center text-lg flex-shrink-0" aria-hidden="true">
+            {sign.icon}
+          </span>
+          <div>
+            <p class="font-display font-bold text-sm text-brand-text dark:text-white leading-snug">{sign.title}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">{sign.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Kartu 2: Alur Tahapan Pemberian MPASI -->
+  <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 border border-gray-100 dark:border-gray-700 shadow-card">
+    <span class="tag bg-brand-highlight/25 text-teal-800 dark:text-teal-200 text-xs font-bold mb-2">Tahapan Tekstur</span>
+    <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white mb-5">
+      Dari Tekstur Lembut Menuju Finger Food
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="rounded-2xl p-5 bg-sage-50 dark:bg-gray-900/60 border-l-4 border-brand-highlight">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-display font-extrabold text-sm text-teal-800 dark:text-teal-300">Tahap 1 · Usia 6 Bulan</span>
+          <span class="text-xl" aria-hidden="true">🥣</span>
+        </div>
+        <h3 class="font-display font-bold text-base text-brand-text dark:text-white mb-1.5">Tekstur Sangat Lembut</h3>
+        <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          MPASI pertama wajib bertekstur sangat lembut agar bayi terbiasa mengunyah makanan lembut dan menggumpal meskipun belum memiliki gigi.
+        </p>
+      </div>
+
+      <div class="rounded-2xl p-5 bg-cream-50 dark:bg-gray-900/60 border-l-4 border-brand-cta">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-display font-extrabold text-sm text-amber-800 dark:text-amber-300">Tahap 2 · Usia 8–9 Bulan</span>
+          <span class="text-xl" aria-hidden="true">🥕</span>
+        </div>
+        <h3 class="font-display font-bold text-base text-brand-text dark:text-white mb-1.5">Pengenalan Finger Food</h3>
+        <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          Makanan padat seukuran genggaman yang mudah digigit dan dipegang sendiri untuk melatih makan mandiri, motorik halus, serta kemampuan menggigit dan mengunyah.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kartu 3: 6 Pilihan Finger Food -->
+  <div>
+    <div class="mb-4">
+      <span class="tag-cta text-xs font-bold mb-2">Inspirasi Menu</span>
+      <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white">
+        6 Jenis Finger Food Sehat untuk Si Kecil
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {fingerFoods.map((item) => (
+        <div class={`rounded-2xl p-5 border ${item.accent} transition-transform hover:-translate-y-0.5`}>
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl" aria-hidden="true">{item.icon}</span>
+              <span class="font-display font-extrabold text-xs text-gray-400">#{item.num}</span>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-gray-800 text-brand-text dark:text-gray-200">
+              {item.badge}
+            </span>
+          </div>
+          <h3 class="font-display font-bold text-base text-brand-text dark:text-white mb-1">{item.name}</h3>
+          <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{item.detail}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Kartu 4: Pengingat Keamanan Penting -->
+  <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-3xl p-5 md:p-6">
+    <div class="flex items-start gap-3">
+      <span class="text-2xl flex-shrink-0" aria-hidden="true">⚠️</span>
+      <div class="space-y-1.5 text-sm text-amber-900 dark:text-amber-200">
+        <p class="font-display font-bold text-base">Aturan Wajib Sebelum &amp; Saat Memberikan Finger Food</p>
+        <p class="leading-relaxed">
+          <strong>Cicipi terlebih dahulu</strong> untuk memastikan makanan mudah digigit, potongannya pas, lembut, dan lumer di mulut. Selalu <strong>awasi dan dampingi</strong> si Kecil selama makan untuk mencegah risiko tersedak.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
