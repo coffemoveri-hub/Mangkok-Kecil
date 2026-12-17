@@ -1,0 +1,203 @@
+---
+// src/components/MpasiIdaiDesign.astro
+// ============================================================
+// Desain visual editorial khusus untuk artikel:
+// "Apa Saja Prinsip Dasar Pemberian MPASI Menurut IDAI?"
+// ============================================================
+
+const pillars = [
+  {
+    num: '01',
+    icon: '⏰',
+    title: 'Tepat Waktu',
+    desc: 'Mulai di usia 6 bulan saat bayi sudah menunjukkan tanda siap makan agar gizi tercukupi dan pencernaan aman.',
+    badge: 'Mulai 6 Bulan',
+    accent: 'border-brand-highlight/60 bg-brand-highlight/10 dark:bg-brand-highlight/10',
+  },
+  {
+    num: '02',
+    icon: '🧼',
+    title: 'Aman & Higienis',
+    desc: 'Gunakan cara, bahan, dan alat bersih untuk mencegah cemaran bakteri/virus, serta sesuaikan tekstur sesuai usia.',
+    badge: 'Bebas Cemaran',
+    accent: 'border-sage-300 bg-sage-50/70 dark:bg-sage-500/10',
+  },
+  {
+    num: '03',
+    icon: '🥗',
+    title: 'Bernutrisi Seimbang (Adekuat)',
+    desc: 'Mengandung protein hewani, karbohidrat pokok, lemak sehat, sayur & buah, zat besi, vitamin, mineral, dan kalori cukup.',
+    badge: 'Gizi Lengkap',
+    accent: 'border-brand-cta/50 bg-cream-50 dark:bg-amber-500/10',
+  },
+  {
+    num: '04',
+    icon: '💛',
+    title: 'Pemberian yang Responsif',
+    desc: 'Konsisten mengikuti sinyal lapar & kenyang tanpa memaksa. Pengenalan rasa baru idealnya dicoba 10–15 kali.',
+    badge: '10–15x Coba',
+    accent: 'border-rose-200 bg-rose-50/70 dark:bg-rose-500/10',
+  },
+];
+
+const stages = [
+  {
+    age: 'MPASI Pertama (6 Bulan)',
+    texture: 'Bubur kental disaring halus (puree)',
+    freq: '2x makan utama / hari',
+    kcal: '200 kkal/hari',
+    color: 'border-l-brand-highlight',
+  },
+  {
+    age: '6–9 Bulan',
+    texture: 'Puree atau makanan dilumat halus (mashed)',
+    freq: '2–3x makan + 1–2x selingan',
+    kcal: '200 kkal/hari',
+    color: 'border-l-sage-400',
+  },
+  {
+    age: '9–12 Bulan',
+    texture: 'Cincang halus (minced), kasar (chopped) & finger food',
+    freq: '3–4x makan + 1–2x selingan',
+    kcal: '300 kkal/hari',
+    color: 'border-l-brand-cta',
+  },
+  {
+    age: '12–24 Bulan',
+    texture: 'Makanan keluarga dihaluskan/dicincang seperlunya',
+    freq: '3–4x makan + 1–2x selingan',
+    kcal: '550 kkal/hari',
+    color: 'border-l-purple-400',
+  },
+];
+
+const hungerSigns = [
+  'Memajukan tubuhnya ke arah makanan.',
+  'Membuka mulut saat makanan mendekat.',
+  'Mencoba meraih atau merebut makanan di dekatnya.',
+  'Mengambil makanan dari sendok ke mulut.',
+];
+
+const fullnessSigns = [
+  'Tubuh menjauhi makanan saat disuap.',
+  'Menelan atau mengunyah semakin lambat.',
+  'Menggelengkan kepala atau memalingkan wajah.',
+  'Tidak fokus dan tertarik pada hal lain di sekitarnya.',
+];
+
+const eatingTips = [
+  { icon: '🗓️', title: 'Jadwal Teratur', desc: 'Atur jadwal harian konsisten untuk melatih ritme lapar-kenyang.' },
+  { icon: '👀', title: 'Baca Sinyal Anak', desc: 'Berikan makan saat lapar, hentikan saat tanda kenyang muncul.' },
+  { icon: '🎈', title: 'Suasana Menyenangkan', desc: 'Hindari memaksa atau terlalu sering mengelap mulut saat makan.' },
+  { icon: '🌈', title: 'Variasi Rasa & Tekstur', desc: 'Kenalkan ragam warna, rasa, dan bentuk untuk stimulasi sensorik.' },
+  { icon: '👨‍👩‍👧', title: 'Jadi Contoh Baik', desc: 'Anak meniru orang tuanya — tunjukkan kebiasaan makan sehat.' },
+];
+---
+
+<section class="my-8 space-y-8 not-prose" aria-label="Desain ringkasan visual prinsip dasar MPASI IDAI">
+  <!-- 1. Kartu 4 Pilar Prinsip Dasar MPASI IDAI -->
+  <div class="bg-gradient-to-br from-brand-card via-white to-brand-highlight/15 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 rounded-3xl p-6 md:p-8 border border-brand-highlight/30 shadow-card">
+    <div class="mb-5">
+      <span class="tag-cta text-xs font-bold mb-2">4 Pilar Utama IDAI</span>
+      <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white">
+        Ringkasan Prinsip Dasar MPASI
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {pillars.map((p) => (
+        <div class={`rounded-2xl p-5 border ${p.accent} transition-transform hover:-translate-y-0.5`}>
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl" aria-hidden="true">{p.icon}</span>
+              <span class="font-display font-extrabold text-xs text-gray-400">#{p.num}</span>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-gray-800 text-brand-text dark:text-gray-200">
+              {p.badge}
+            </span>
+          </div>
+          <h3 class="font-display font-bold text-base text-brand-text dark:text-white mb-1">{p.title}</h3>
+          <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{p.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. Panduan Tekstur, Frekuensi & Kalori per Usia -->
+  <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 border border-gray-100 dark:border-gray-700 shadow-card">
+    <span class="tag bg-brand-highlight/25 text-teal-800 dark:text-teal-200 text-xs font-bold mb-2">
+      Matriks Tekstur &amp; Kalori
+    </span>
+    <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white mb-5">
+      Tahapan Tekstur, Frekuensi &amp; Kebutuhan Energi MPASI
+    </h2>
+
+    <div class="space-y-3">
+      {stages.map((s) => (
+        <div class={`rounded-2xl p-4 md:p-5 bg-brand-bg dark:bg-gray-900/60 border-l-4 ${s.color} flex flex-col md:flex-row md:items-center justify-between gap-3`}>
+          <div class="space-y-1">
+            <p class="font-display font-bold text-sm md:text-base text-brand-text dark:text-white">{s.age}</p>
+            <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300">{s.texture}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 md:justify-end flex-shrink-0">
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-white dark:bg-gray-800 text-brand-text dark:text-gray-200 border border-gray-200 dark:border-gray-700">
+              🍽️ {s.freq}
+            </span>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-brand-cta/20 text-amber-800 dark:text-brand-cta">
+              ⚡ {s.kcal}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- 3. Perbandingan Sinyal Lapar vs Kenyang -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-sage-50 dark:bg-sage-500/10 border border-sage-200 dark:border-sage-500/30 rounded-3xl p-6">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-2xl" aria-hidden="true">😋</span>
+        <h3 class="font-display font-extrabold text-lg text-brand-text dark:text-white">Tanda Si Kecil Lapar</h3>
+      </div>
+      <ul class="space-y-2.5 text-xs md:text-sm text-gray-700 dark:text-gray-300">
+        {hungerSigns.map((item) => (
+          <li class="flex items-start gap-2">
+            <span class="text-green-600 dark:text-green-400 font-bold" aria-hidden="true">✓</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-3xl p-6">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-2xl" aria-hidden="true">😌</span>
+        <h3 class="font-display font-extrabold text-lg text-brand-text dark:text-white">Tanda Si Kecil Kenyang</h3>
+      </div>
+      <ul class="space-y-2.5 text-xs md:text-sm text-gray-700 dark:text-gray-300">
+        {fullnessSigns.map((item) => (
+          <li class="flex items-start gap-2">
+            <span class="text-amber-600 dark:text-amber-400 font-bold" aria-hidden="true">•</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4. 5 Tips Sukses MPASI IDAI -->
+  <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-card">
+    <h3 class="font-display font-extrabold text-lg text-brand-text dark:text-white mb-4">
+      💡 5 Tips Kunci Membentuk Pola Makan Baik
+    </h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {eatingTips.map((tip) => (
+        <div class="rounded-2xl p-3.5 bg-brand-bg dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+          <div class="text-xl mb-1.5" aria-hidden="true">{tip.icon}</div>
+          <p class="font-display font-bold text-xs text-brand-text dark:text-white mb-1">{tip.title}</p>
+          <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">{tip.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

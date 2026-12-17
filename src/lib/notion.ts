@@ -315,6 +315,8 @@ function extractPostData(page: any): BlogPost {
   );
   if (tags.length === 0 && slug === 'waktu-pemberian-mpasi') {
     tags = ['MPASI 6 Bulan', 'Finger Food', 'Panduan Pemula'];
+  } else if (tags.length === 0 && slug === 'prinsip-dasar-pemberian-mpasi-menurut-idai') {
+    tags = ['Prinsip MPASI', 'MPASI 6 Bulan', 'Gizi Bayi', 'Panduan Pemula'];
   }
   
   // Ambil status
@@ -349,6 +351,8 @@ function extractPostData(page: any): BlogPost {
   }
   if (!cover && slug === 'waktu-pemberian-mpasi') {
     cover = '/images/waktu-pemberian-mpasi.jpg';
+  } else if (!cover && slug === 'prinsip-dasar-pemberian-mpasi-menurut-idai') {
+    cover = '/images/prinsip-dasar-mpasi-idai.jpg';
   }
 
   return {
@@ -473,6 +477,19 @@ function processBlock(block: any): NotionBlock | null {
 function getMockPosts(): BlogPost[] {
   return [
     {
+      id: '0b',
+      title: 'Apa Saja Prinsip Dasar Pemberian MPASI Menurut IDAI?',
+      slug: 'prinsip-dasar-pemberian-mpasi-menurut-idai',
+      excerpt: 'Prinsip dasar MPASI menurut IDAI terdiri dari tepat waktu, aman dan higienis, adekuat, dan responsif. Simak panduan tekstur, kalori, serta tips makan si Kecil.',
+      date: '2026-12-11',
+      dateFormatted: '11 Desember 2026',
+      tags: ['Prinsip MPASI', 'MPASI 6 Bulan', 'Gizi Bayi', 'Panduan Pemula'],
+      cover: '/images/prinsip-dasar-mpasi-idai.jpg',
+      status: 'Published',
+      author: 'Tim MangkokKecil',
+      readingTime: 7,
+    },
+    {
       id: '0',
       title: 'Kapankah Waktu Pemberian MPASI yang Tepat?',
       slug: 'waktu-pemberian-mpasi',
@@ -571,6 +588,204 @@ function getMockPosts(): BlogPost[] {
  * Data mock blocks untuk konten artikel lengkap
  */
 function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
+  // Post 0b: Prinsip Dasar MPASI Menurut IDAI
+  if (
+    pageIdOrSlug === '0b' ||
+    pageIdOrSlug.includes('prinsip-dasar-pemberian-mpasi-menurut-idai')
+  ) {
+    return [
+      {
+        type: 'paragraph',
+        content: 'Prinsip dasar MPASI menurut IDAI terdiri dari tepat waktu, aman dan higienis, adekuat, dan responsif. Apa maksudnya? Simak penjelasannya di bawah ini!',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '1. Tepat Waktu',
+      },
+      {
+        type: 'paragraph',
+        content: 'Menurut IDAI, MPASI sebaiknya mulai di usia 6 bulan. Memulai MPASI tepat waktu penting untuk mendukung tumbuh kembang si Kecil. Namun, MPASI sebaiknya diberikan saat bayi sudah menunjukkan tanda siap makan untuk memastikan gizinya benar-benar tercukupi, pencernaannya aman, dan tumbuh kembangnya tetap optimal.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '2. Aman dan Higienis',
+      },
+      {
+        type: 'paragraph',
+        content: 'MPASI harus aman dikonsumsi. Ayah Bunda perlu mempersiapkan dan membuat MPASI dengan cara, bahan, dan alat yang aman dan bersih agar tidak tercemar bakteri, virus, dan bahan lain yang menyebabkan masalah kesehatan.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Sesuaikan tekstur MPASI dengan usia si Kecil agar tak tersedak dan menyebabkan gangguan pencernaan. Misalnya, anak yang baru memulai MPASI baru boleh mengonsumsi puree atau bubur kental.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '3. Bernutrisi Seimbang (Adekuat)',
+      },
+      {
+        type: 'paragraph',
+        content: 'Pemberian MPASI menurut IDAI harus mengandung gizi yang seimbang, yakni protein, zat besi, lemak, karbohidrat, vitamin, serta mineral. Seporsi MPASI harus terdiri dari protein hewani, sayur dan buah, lemak sehat, dan makanan pokok berkarbohidrat. Pastikan juga asupan kalorinya terpenuhi.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '4. Pemberian yang Responsif',
+      },
+      {
+        type: 'paragraph',
+        content: 'Pemberian MPASI menurut IDAI harus responsif, yaitu konsisten dan sesuai dengan respon kenyang atau lapar dari si Kecil agar pola makan sehat bisa terbentuk. Hanya berikan si Kecil makanan bergizi ketika lapar dan hentikan saat dia kenyang secara konsisten.',
+      },
+      {
+        type: 'callout',
+        icon: '💛',
+        content: 'Pastikan tidak memaksa bayi makan. Bersabarlah saat memperkenalkan makanan baru karena idealnya, Ayah Bunda perlu 10–15 kali percobaan sampai ia mau makan makanan baru.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Panduan Tekstur MPASI Bertahap',
+      },
+      {
+        type: 'paragraph',
+        content: 'Pemberian tekstur MPASI menurut IDAI harus bertahap sesuai usianya. Berikut daftar tekstur yang tepat berdasarkan umur anak:',
+      },
+      {
+        type: 'list_item',
+        content: 'MPASI pertama 6 bulan: Bubur kental berasal dari makanan yang disaring hingga halus (puree).',
+      },
+      {
+        type: 'list_item',
+        content: '6–9 bulan: Puree atau makanan yang dihancurkan hingga halus (mashed).',
+      },
+      {
+        type: 'list_item',
+        content: '9–12 bulan: Makanan yang dicincang halus (minced), makanan yang dicincang kasar (chopped), dan makanan yang bisa digenggam (finger food).',
+      },
+      {
+        type: 'list_item',
+        content: '12–24 bulan: Makanan keluarga yang dihaluskan atau dicincang seperlunya.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Frekuensi & Kebutuhan Kalori MPASI',
+      },
+      {
+        type: 'paragraph',
+        content: 'Asupan zat gizi mencukupi akan mendorong pertumbuhan yang optimal. Seiring bertambahnya usia, berat, dan tinggi badan, frekuensi dan keperluan kalori MPASI pun meningkat:',
+      },
+      {
+        type: 'list_item',
+        content: 'MPASI pertama 6 bulan: 2 kali sehari, 200 kkal per hari.',
+      },
+      {
+        type: 'list_item',
+        content: '6–9 bulan: 2–3 kali makan, 1–2 kali selingan, 200 kkal per hari.',
+      },
+      {
+        type: 'list_item',
+        content: '9–12 bulan: 3–4 kali makan, 1–2 kali selingan, 300 kkal per hari.',
+      },
+      {
+        type: 'list_item',
+        content: '12–24 bulan: 3–4 kali makan, 1–2 kali selingan, 550 kkal per hari.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Tips Pemberian MPASI yang Tepat Menurut IDAI',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '1. Jadwalkan Waktu Makan Secara Teratur',
+      },
+      {
+        type: 'paragraph',
+        content: 'Buatlah jadwal makan harian yang konsisten agar ia terbiasa makan di waktu yang tepat. Jadwal waktu makan juga penting untuk mengatur rasa lapar dan kenyang.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '2. Perhatikan Sinyal Lapar dan Kenyang Anak',
+      },
+      {
+        type: 'paragraph',
+        content: 'Memahami tanda lapar dan kenyang sejalan dengan prinsip pemberian MPASI responsif. Membiarkan si Kecil lapar akan membuatnya rewel dan kekurangan gizi, sedangkan memberi makan saat ia kenyang menyebabkan pemaksaan yang membuatnya stres.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Tanda lapar yang harus diperhatikan:',
+      },
+      {
+        type: 'list_item',
+        content: 'Memajukan tubuhnya ke arah makanan.',
+      },
+      {
+        type: 'list_item',
+        content: 'Membuka mulut saat makanan mendekat ke tubuhnya.',
+      },
+      {
+        type: 'list_item',
+        content: 'Mencoba meraih bahkan merebut makanan di dekatnya.',
+      },
+      {
+        type: 'list_item',
+        content: 'Mengambil makanan dari sendok ke mulut.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Tanda kenyang pada si Kecil:',
+      },
+      {
+        type: 'list_item',
+        content: 'Tubuh menjauhi makanan saat disuap.',
+      },
+      {
+        type: 'list_item',
+        content: 'Menelan atau mengunyah semakin lambat.',
+      },
+      {
+        type: 'list_item',
+        content: 'Menggelengkan kepala atau memalingkan wajah saat makanan mendekat.',
+      },
+      {
+        type: 'list_item',
+        content: 'Tidak fokus dengan makanan dan tertarik pada hal lain di sekitarnya.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '3. Ciptakan Suasana Makan yang Menyenangkan',
+      },
+      {
+        type: 'paragraph',
+        content: 'Sajikan makanan yang tampak menarik agar si Kecil semakin berminat makan dan termotivasi makan bersama keluarga. Hindari memaksa anak dan jangan terlalu sering membersihkan mulut dan tangannya saat makan—biarkan ia menyelesaikan makannya terlebih dahulu.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '4. Berikan Variasi Rasa, Warna, dan Tekstur',
+      },
+      {
+        type: 'paragraph',
+        content: 'Berikan berbagai macam makanan dengan tekstur bertahap, rasa, warna, dan bentuk yang beragam agar si Kecil terbiasa menikmati banyak jenis makanan, tidak pilih-pilih, serta terlatih kemampuan mengunyah dan sensoriknya.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '5. Tunjukkan Contoh Makan yang Baik',
+      },
+      {
+        type: 'paragraph',
+        content: 'Anak merupakan peniru ulung, Bun. Ayah Bunda perlu memberi contoh pola makan yang sehat. Bila orang di sekitarnya terbiasa makan tidak teratur dan pilih-pilih, ia pun akan melakukan hal yang sama.',
+      },
+    ];
+  }
+
   // Post 0: Kapankah Waktu Pemberian MPASI yang Tepat?
   if (pageIdOrSlug === '0' || pageIdOrSlug.includes('waktu-pemberian-mpasi')) {
     return [

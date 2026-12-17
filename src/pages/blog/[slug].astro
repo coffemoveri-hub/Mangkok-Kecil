@@ -9,6 +9,7 @@ import Layout from '../../layouts/Layout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogCard from '../../components/BlogCard.astro';
 import MpasiTimingDesign from '../../components/MpasiTimingDesign.astro';
+import MpasiIdaiDesign from '../../components/MpasiIdaiDesign.astro';
 import {
   getAllPosts,
   getPostBySlug,
@@ -214,6 +215,7 @@ const articleUrl = `${siteUrl}/blog/${post.slug}`;
 
         {/* Desain visual editorial khusus untuk artikel panduan waktu pemberian MPASI */}
         {post.slug === 'waktu-pemberian-mpasi' && <MpasiTimingDesign />}
+        {post.slug === 'prinsip-dasar-pemberian-mpasi-menurut-idai' && <MpasiIdaiDesign />}
 
         <!-- ===== NOTION CONTENT RENDERER ===== -->
         <div class="prose-blog" itemprop="articleBody">
