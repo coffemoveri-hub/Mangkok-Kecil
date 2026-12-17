@@ -1,0 +1,153 @@
+---
+// src/components/MpasiGtmDesign.astro
+// ============================================================
+// Desain visual editorial khusus untuk artikel:
+// "Penyebab Gerakan Tutup Mulut pada Anak"
+// ============================================================
+
+const causes = [
+  {
+    num: '01',
+    icon: '🆕',
+    title: 'Takut Mencoba Makanan Baru',
+    desc: 'Wajar terjadi — anak butuh waktu mengenal makanan baru sebelum berani mencicipinya (bisa berminggu-minggu hingga berbulan-bulan).',
+    accent: 'border-brand-highlight/60 bg-brand-highlight/10 dark:bg-brand-highlight/10',
+  },
+  {
+    num: '02',
+    icon: '📱',
+    title: 'Kebiasaan Menonton Video',
+    desc: 'Menonton gadget saat makan membuat anak lebih fokus pada tayangan video dibandingkan makanan yang disajikan.',
+    accent: 'border-amber-300 bg-amber-50/70 dark:bg-amber-500/10',
+  },
+  {
+    num: '03',
+    icon: '🦷',
+    title: 'Sedang Tumbuh Gigi',
+    desc: 'Tumbuh gigi menimbulkan rasa sakit dan gusi bengkak sehingga anak tidak nyaman saat mengunyah makanan.',
+    accent: 'border-rose-200 bg-rose-50/70 dark:bg-rose-500/10',
+  },
+  {
+    num: '04',
+    icon: '😴',
+    title: 'Lelah Mengunyah',
+    desc: 'Sejak usia 6 bulan anak aktif duduk, mengoceh, dan bereksplorasi sehingga bisa kelelahan dan menolak makan.',
+    accent: 'border-purple-200 bg-purple-50/70 dark:bg-purple-500/10',
+  },
+  {
+    num: '05',
+    icon: '🥣',
+    title: 'Tidak Menyukai Santapan',
+    desc: 'Sensitivitas pada rasa, warna, atau tekstur — termasuk kenaikan tekstur yang tidak bertahap (misal di usia 9 bulan).',
+    accent: 'border-sage-300 bg-sage-50/70 dark:bg-sage-500/10',
+  },
+  {
+    num: '06',
+    icon: '🍪',
+    title: 'Terlalu Banyak Camilan',
+    desc: 'Kenyang susu, jus, atau camilan berlebih di luar jam makan membuat anak menutup mulut saat waktu makan utama.',
+    accent: 'border-brand-cta/50 bg-cream-50 dark:bg-amber-500/10',
+  },
+  {
+    num: '07',
+    icon: '🩺',
+    title: 'Kondisi Medis Tertentu',
+    desc: 'Sembelit (perut kembung), sakit tenggorokan, infeksi, hingga gangguan menelan (disfagia) dapat memicu GTM.',
+    accent: 'border-red-200 bg-red-50/70 dark:bg-red-500/10',
+  },
+];
+
+const solutions = [
+  { icon: '🗓️', title: 'Jadwal Makan 3 + 2', desc: 'Atur 3 kali makanan utama dan 2 kali camilan secara konsisten.' },
+  { icon: '⏳', title: 'Beri Jeda Camilan', desc: 'Jangan berikan camilan terlalu banyak atau terlalu dekat dengan jam makan utama.' },
+  { icon: '👨‍👩‍👧', title: 'Makan Bersama Keluarga', desc: 'Ciptakan lingkungan meja makan yang tenang dan mendukung.' },
+  { icon: '💛', title: 'Tanpa Paksaan & Marah', desc: 'Jangan memaksa menghabiskan makanan atau memarahi si Kecil.' },
+  { icon: '⏱️', title: 'Batas Waktu 30 Menit', desc: 'Akhiri sesi makan maksimal 30 menit agar anak belajar sinyal lapar dan kenyang.' },
+  { icon: '📵', title: 'Bebas Distraksi Layar', desc: 'Hindari membiasakan anak makan sambil menonton video atau bermain.' },
+  { icon: '🍽️', title: 'Porsi Sesuai Usia', desc: 'Sajikan makanan dalam porsi pas agar anak tidak kewalahan melihatnya.' },
+  { icon: '🎨', title: 'Menu Bervariasi', desc: 'Kreasikan ragam rasa, warna, dan menu untuk menarik minat makan.' },
+  { icon: '👩‍🍳', title: 'Libatkan Anak Memasak', desc: 'Ajak anak ikut dalam proses menyiapkan makanan agar lebih antusias.' },
+  { icon: '🤲', title: 'Eksplorasi Sensorik', desc: 'Biarkan anak menyentuh, menjilat, dan mengenal makanan sebagai proses belajar.' },
+  { icon: '🥄', title: 'Latih Makan Sendiri', desc: 'Beri kesempatan makan mandiri sambil tetap dipantau dan dibantu seperlunya.' },
+];
+---
+
+<section class="my-8 space-y-8 not-prose" aria-label="Desain ringkasan visual artikel Gerakan Tutup Mulut">
+  <!-- Ringkasan Aturan Emas Mengatasi GTM -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    {[
+      { label: 'Makanan Utama', value: '3x Sehari', icon: '🍲' },
+      { label: 'Camilan Sehat', value: '2x Sehari', icon: '🍎' },
+      { label: 'Durasi Makan', value: 'Maks 30 Mnt', icon: '⏱️' },
+      { label: 'Aturan Wajib', value: 'Tanpa Paksaan', icon: '💛' },
+    ].map((item) => (
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-card text-center">
+        <div class="text-2xl mb-1" aria-hidden="true">{item.icon}</div>
+        <p class="text-[11px] uppercase tracking-wide text-gray-400 font-semibold">{item.label}</p>
+        <p class="font-display font-bold text-sm md:text-base text-brand-text dark:text-white mt-0.5">{item.value}</p>
+      </div>
+    ))}
+  </div>
+
+  <!-- 7 Penyebab GTM pada Anak -->
+  <div class="bg-gradient-to-br from-brand-card via-white to-brand-highlight/15 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 rounded-3xl p-6 md:p-8 border border-brand-highlight/30 shadow-card">
+    <div class="mb-5">
+      <span class="tag-cta text-xs font-bold mb-2">Kenali Akar Masalahnya</span>
+      <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white">
+        7 Penyebab Umum Gerakan Tutup Mulut (GTM)
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      {causes.map((c, idx) => (
+        <div class={`rounded-2xl p-4 border ${c.accent} ${idx === causes.length - 1 ? 'sm:col-span-2' : ''}`}>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xl" aria-hidden="true">{c.icon}</span>
+              <h3 class="font-display font-bold text-sm md:text-base text-brand-text dark:text-white">{c.title}</h3>
+            </div>
+            <span class="font-display font-extrabold text-xs text-gray-400">#{c.num}</span>
+          </div>
+          <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{c.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- 11 Cara Terbaik Mengatasi GTM -->
+  <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 border border-gray-100 dark:border-gray-700 shadow-card">
+    <div class="mb-5">
+      <span class="tag bg-brand-highlight/25 text-teal-800 dark:text-teal-200 text-xs font-bold mb-2">
+        Action Plan Orang Tua
+      </span>
+      <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white">
+        11 Langkah Praktis Mengatasi Anak GTM
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {solutions.map((s) => (
+        <div class="rounded-2xl p-4 bg-brand-bg dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700 flex items-start gap-3">
+          <span class="text-xl flex-shrink-0" aria-hidden="true">{s.icon}</span>
+          <div>
+            <h3 class="font-display font-bold text-xs md:text-sm text-brand-text dark:text-white mb-0.5">{s.title}</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{s.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- Catatan Medis -->
+  <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 rounded-3xl p-5 md:p-6">
+    <div class="flex items-start gap-3">
+      <span class="text-2xl flex-shrink-0" aria-hidden="true">🩺</span>
+      <div class="space-y-1 text-sm text-amber-900 dark:text-amber-200">
+        <p class="font-display font-bold text-base">Kapan Perlu Konsultasi ke Dokter Anak?</p>
+        <p class="leading-relaxed">
+          Jika GTM disertai tanda bahaya seperti sulit menelan (disfagia), sembelit berkepanjangan, demam, atau berat badan anak sulit naik, segera periksakan ke dokter anak untuk mendapatkan penanganan yang tepat.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -317,6 +317,8 @@ function extractPostData(page: any): BlogPost {
     tags = ['MPASI 6 Bulan', 'Finger Food', 'Panduan Pemula'];
   } else if (tags.length === 0 && slug === 'prinsip-dasar-pemberian-mpasi-menurut-idai') {
     tags = ['Prinsip MPASI', 'MPASI 6 Bulan', 'Gizi Bayi', 'Panduan Pemula'];
+  } else if (tags.length === 0 && slug === 'penyebab-gerakan-tutup-mulut-pada-anak') {
+    tags = ['GTM', 'Pola Makan', 'Feeding Rules', 'Tips Praktis'];
   }
   
   // Ambil status
@@ -328,9 +330,13 @@ function extractPostData(page: any): BlogPost {
   let sourceUrl: string | undefined;
   if (/^https?:\/\//i.test(authorRaw)) {
     sourceUrl = authorRaw;
-    author = authorRaw.includes('kemkes.go.id')
-      ? 'Tim MangkokKecil · Sumber Kemenkes RI'
-      : 'Tim MangkokKecil';
+    if (authorRaw.includes('kemkes.go.id')) {
+      author = 'Tim MangkokKecil · Sumber Kemenkes RI';
+    } else if (authorRaw.includes('alodokter.com')) {
+      author = 'Tim MangkokKecil · Sumber Alodokter';
+    } else {
+      author = 'Tim MangkokKecil';
+    }
   }
   
   // Ambil cover image
@@ -353,6 +359,8 @@ function extractPostData(page: any): BlogPost {
     cover = '/images/waktu-pemberian-mpasi.jpg';
   } else if (!cover && slug === 'prinsip-dasar-pemberian-mpasi-menurut-idai') {
     cover = '/images/prinsip-dasar-mpasi-idai.jpg';
+  } else if (!cover && slug === 'penyebab-gerakan-tutup-mulut-pada-anak') {
+    cover = '/images/penyebab-gerakan-tutup-mulut-pada-anak.jpg';
   }
 
   return {
@@ -403,6 +411,13 @@ function processBlock(block: any): NotionBlock | null {
         type: 'heading',
         level: 3,
         content: getRichTextValue(block.heading_3?.rich_text),
+      };
+
+    case 'heading_4':
+      return {
+        type: 'heading',
+        level: 4,
+        content: getRichTextValue(block.heading_4?.rich_text),
       };
 
     case 'bulleted_list_item':
@@ -476,6 +491,20 @@ function processBlock(block: any): NotionBlock | null {
 // ============================================================
 function getMockPosts(): BlogPost[] {
   return [
+    {
+      id: '0c',
+      title: 'Penyebab Gerakan Tutup Mulut pada Anak',
+      slug: 'penyebab-gerakan-tutup-mulut-pada-anak',
+      excerpt: 'Kenali 7 penyebab anak mengalami Gerakan Tutup Mulut (GTM) saat MPASI dan 11 cara terbaik mengatasinya dengan tenang tanpa memaksa.',
+      date: '2026-12-17',
+      dateFormatted: '17 Desember 2026',
+      tags: ['GTM', 'Pola Makan', 'Feeding Rules', 'Tips Praktis'],
+      cover: '/images/penyebab-gerakan-tutup-mulut-pada-anak.jpg',
+      status: 'Published',
+      author: 'Tim MangkokKecil · Sumber Alodokter',
+      sourceUrl: 'https://www.alodokter.com/gerakan-tutup-mulut-pada-anak-ini-penyebab-dan-cara-mengatasinya',
+      readingTime: 6,
+    },
     {
       id: '0b',
       title: 'Apa Saja Prinsip Dasar Pemberian MPASI Menurut IDAI?',
@@ -588,6 +617,143 @@ function getMockPosts(): BlogPost[] {
  * Data mock blocks untuk konten artikel lengkap
  */
 function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
+  // Post 0c: Penyebab Gerakan Tutup Mulut pada Anak
+  if (
+    pageIdOrSlug === '0c' ||
+    pageIdOrSlug.includes('penyebab-gerakan-tutup-mulut-pada-anak')
+  ) {
+    return [
+      {
+        type: 'paragraph',
+        content: 'Berbagai hal bisa menjadi penyebab anak melakukan gerakan tutup mulut. Berikut ini adalah beberapa alasannya:',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '1. Takut mencoba makanan baru',
+      },
+      {
+        type: 'paragraph',
+        content: 'Sebagian anak mungkin pernah merasa takut ketika harus mencicipi makanan baru. Ini wajar terjadi karena anak memerlukan waktu untuk mengenal makanan baru sebelum berani mencobanya. Kondisi ini dapat berlangsung dalam hitungan minggu atau bulan.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '2. Kebiasaan menonton video sambil makan',
+      },
+      {
+        type: 'paragraph',
+        content: 'Membiarkan anak nonton video melalui gadget selama waktu makan bukanlah hal yang baik. Meski cara ini dianggap bisa membuat anak tenang, tetapi kebiasaan tersebut justru bisa menyebabkan anak lebih tertarik pada video yang diputar dibandingkan mengonsumsi makanan yang disajikan.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '3. Sedang mengalami tumbuh gigi',
+      },
+      {
+        type: 'paragraph',
+        content: 'Tumbuh gigi juga bisa menjadi salah satu penyebab umum anak tidak mau membuka mulutnya. Ini karena proses tumbuhnya gigi menimbulkan rasa sakit dan gusi bengkak, sehingga anak tidak nyaman ketika harus mengunyah makanan.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '4. Lelah mengunyah',
+      },
+      {
+        type: 'paragraph',
+        content: 'Anak yang memasuki usia 6 bulan akan menunjukkan berbagai perubahan, seperti duduk sendiri, mulai mengoceh, dan aktif mengeksplorasi lingkungan sekitarnya. Peningkatan aktivitas ini tidak jarang membuatnya lelah, bahkan tidak mau mengonsumsi makanan.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '5. Tidak menyukai santapan',
+      },
+      {
+        type: 'paragraph',
+        content: 'Anak kerap menilai makanan dari tekstur, warna, atau rasanya. Ada yang menyukai makanan gurih dan ada pula yang menyukai rasa asam manis.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Faktor sensitivitas anak inilah yang bisa memicu gerakan tutup mulut, karena anak cenderung menolak makanan yang tidak sesuai dengan keinginannya. Kondisi ini bisa pula muncul akibat pengenalan tekstur makanan yang tidak sesuai aturan MPASI berdasarkan usia anak.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Sebagai contoh, anak usia 9 bulan seharusnya beralih dari konsumsi makanan bertekstur kasar menjadi cincang halus. Pergantian tekstur yang tidak dilakukan secara perlahan dan rutin bisa saja membuat anak tidak mau makan makanan cincang.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '6. Makan banyak camilan',
+      },
+      {
+        type: 'paragraph',
+        content: 'Di tengah masa pertumbuhan anak, orang tua tentu ingin memberikan asupan terbaik. Namun, tidak jarang keinginan ini justru membuat anak kehilangan nafsu makan karena sudah kenyang dengan susu, jus, atau camilan yang diberikan di luar jam makan dan jumlahnya terlalu banyak. Akibat banyak makan camilan di luar waktu jam makan utama, anak menjadi tidak mau membuka mulutnya ketika waktu makan tiba.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '7. Kondisi medis tertentu',
+      },
+      {
+        type: 'paragraph',
+        content: 'Gerakan tutup mulut juga bisa disebabkan oleh masalah kesehatan tertentu. Misalnya, ketika bayi mengalami sembelit, perut yang terasa kembung membuat anak kehilangan nafsu makan. Selain itu, beberapa kondisi lain, seperti sakit tenggorokan, infeksi, dan gangguan menelan (disfagia) juga dapat menyebabkan gerakan tutup mulut pada anak.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Cara Terbaik Mengatasi Gerakan Tutup Mulut pada Anak',
+      },
+      {
+        type: 'paragraph',
+        content: 'Gerakan tutup mulut tentu menjadi tantangan bagi orang tua. Kekhawatiran akan asupan nutrisi anak yang tidak terpenuhi membuat orang tua perlu menerapkan berbagai cara untuk mengatasi GTM. Berikut ini adalah beberapa cara terbaik untuk menghadapi anak yang malas atau mogok makan:',
+      },
+      {
+        type: 'list_item',
+        content: 'Buat jadwal makanan utama dan camilan yang teratur, yaitu 3 kali makanan utama dan 2 kali makanan ringan atau camilan.',
+      },
+      {
+        type: 'list_item',
+        content: 'Pastikan camilan tidak diberikan saat mendekati jam makan berikutnya dan tidak terlalu banyak agar anak belum kenyang ketika jadwal makan utamanya.',
+      },
+      {
+        type: 'list_item',
+        content: 'Ciptakan lingkungan yang mendukung anak untuk makan, seperti makan bersama keluarga di meja makan.',
+      },
+      {
+        type: 'list_item',
+        content: 'Jangan memaksa anak untuk menghabisi makan, apalagi sampai memarahinya.',
+      },
+      {
+        type: 'list_item',
+        content: 'Batasi waktu makan anak, misalnya tidak lebih dari 30 menit. Jangan marahi anak bila ada sisa makanan. Biarkan ia menunggu waktu makan berikutnya serta mengenal lebih jauh rasa lapar dan kenyang.',
+      },
+      {
+        type: 'list_item',
+        content: 'Jangan biasakan anak makan sambil melakukan aktivitas lain, seperti bermain atau menonton video.',
+      },
+      {
+        type: 'list_item',
+        content: 'Sajikan makanan dalam porsi yang sesuai usianya atau tidak terlalu banyak.',
+      },
+      {
+        type: 'list_item',
+        content: 'Buatlah menu yang bervariasi untuk menarik minat anak.',
+      },
+      {
+        type: 'list_item',
+        content: 'Libatkan anak dalam proses menyiapkan makanan.',
+      },
+      {
+        type: 'list_item',
+        content: 'Biarkan anak menyentuh, menjilat, dan bermain dengan makanan sebagai proses belajar.',
+      },
+      {
+        type: 'list_item',
+        content: 'Beri kesempatan anak untuk makan sendiri, tetapi selalu pantau dan hanya beri bantuan jika diperlukan.',
+      },
+    ];
+  }
+
   // Post 0b: Prinsip Dasar MPASI Menurut IDAI
   if (
     pageIdOrSlug === '0b' ||
