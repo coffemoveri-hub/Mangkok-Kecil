@@ -321,6 +321,8 @@ function extractPostData(page: any): BlogPost {
     tags = ['GTM', 'Pola Makan', 'Feeding Rules', 'Tips Praktis'];
   } else if (tags.length === 0 && slug === 'batasi-gula-dan-garam-untuk-mpasi') {
     tags = ['Gizi Bayi', 'MPASI 6 Bulan', 'Panduan Pemula'];
+  } else if (tags.length === 0 && slug === 'kesalahan-menyiapkan-mpasi-yang-umum-dilakukan-orang-tua') {
+    tags = ['Panduan Pemula', 'Gizi Bayi', 'Tips Praktis', 'MPASI 6 Bulan'];
   }
   
   // Ambil status
@@ -336,6 +338,8 @@ function extractPostData(page: any): BlogPost {
       author = 'Tim MangkokKecil · Sumber Kemenkes RI';
     } else if (authorRaw.includes('alodokter.com')) {
       author = 'Tim MangkokKecil · Sumber Alodokter';
+    } else if (authorRaw.includes('klikdokter.com')) {
+      author = 'Tim MangkokKecil · Sumber KlikDokter';
     } else {
       author = 'Tim MangkokKecil';
     }
@@ -365,6 +369,8 @@ function extractPostData(page: any): BlogPost {
     cover = '/images/penyebab-gerakan-tutup-mulut-pada-anak.jpg';
   } else if (!cover && slug === 'batasi-gula-dan-garam-untuk-mpasi') {
     cover = '/images/bolehkah-gula-garam-mpasi.jpg';
+  } else if (!cover && slug === 'kesalahan-menyiapkan-mpasi-yang-umum-dilakukan-orang-tua') {
+    cover = '/images/kesalahan-menyiapkan-mpasi.jpg';
   }
 
   return {
@@ -495,6 +501,20 @@ function processBlock(block: any): NotionBlock | null {
 // ============================================================
 function getMockPosts(): BlogPost[] {
   return [
+    {
+      id: '0e',
+      title: 'Kesalahan Menyiapkan MPASI yang Umum Dilakukan Orang Tua',
+      slug: 'kesalahan-menyiapkan-mpasi-yang-umum-dilakukan-orang-tua',
+      excerpt: 'Kenali 6 kesalahan umum menyiapkan MPASI—mulai dari higienitas, penyimpanan, tekstur, gizi tak seimbang, kurang protein hewani, hingga aturan minuman.',
+      date: '2026-12-17',
+      dateFormatted: '17 Desember 2026',
+      tags: ['Panduan Pemula', 'Gizi Bayi', 'Tips Praktis', 'MPASI 6 Bulan'],
+      cover: '/images/kesalahan-menyiapkan-mpasi.jpg',
+      status: 'Published',
+      author: 'Tim MangkokKecil · Sumber KlikDokter',
+      sourceUrl: 'https://www.klikdokter.com/ibu-anak/kesehatan-bayi/kesalahan-menyiapkan-mpasi-yang-umum-dilakukan-orang-tua',
+      readingTime: 6,
+    },
     {
       id: '0d',
       title: 'Batasi Gula dan Garam untuk MPASI',
@@ -635,6 +655,87 @@ function getMockPosts(): BlogPost[] {
  * Data mock blocks untuk konten artikel lengkap
  */
 function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
+  // Post 0e: Kesalahan Menyiapkan MPASI yang Umum Dilakukan Orang Tua
+  if (
+    pageIdOrSlug === '0e' ||
+    pageIdOrSlug.includes('kesalahan-menyiapkan-mpasi-yang-umum-dilakukan-orang-tua')
+  ) {
+    return [
+      {
+        type: 'paragraph',
+        content: 'Makanan Pendamping ASI atau MPASI adalah asupan wajib untuk bayi yang telah menginjak usia enam bulan atau lebih. Dengan makanan padat yang seimbang, kebutuhan nutrisi untuk tumbuh kembang anak pun akan dapat terpenuhi.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Sayangnya, tidak sedikit orang tua yang kesulitan dan justru melakukan kesalahan dalam membuat MPASI. Alhasil, kebutuhan nutrisi anak tidak terpenuhi dan kesehatan anak bisa terancam.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Kesalahan dalam Membuat MPASI yang Kerap Terjadi',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '1. Higienitas Tidak Terjaga',
+      },
+      {
+        type: 'paragraph',
+        content: 'Sistem kekebalan tubuh bayi belum berkembang dengan sempurna sehingga kuman yang masuk dapat menimbulkan masalah kesehatan. Cuci alat-alat seperti sendok, mangkuk, pisau, dan talenan dengan air mengalir dan sabun. Hindari mencampur wadah bahan mentah dan matang, cuci sayur serta buah sebelum diolah, masak daging dan telur hingga matang sempurna, dan selalu cuci tangan sebelum memberikan MPASI.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '2. Cara Penyimpanan yang Salah',
+      },
+      {
+        type: 'paragraph',
+        content: 'Simpan MPASI di lemari pendingin pada suhu di bawah 5°C dan pisahkan penyimpanan daging, ikan, atau bahan mentah dari makanan yang sudah dimasak. Makanan yang terlambat disimpan lebih dari 2 jam sebaiknya tidak dikonsumsi lagi, dan makanan beku yang sudah dicairkan tidak disarankan untuk dibekukan kembali.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '3. Tekstur Makanan Tidak Sesuai',
+      },
+      {
+        type: 'paragraph',
+        content: 'Jika abai menyesuaikan tekstur makanan dengan usia si Kecil, anak berisiko tersedak dan mengalami hambatan perkembangan otot mulut. Bayi usia 6–9 bulan sebaiknya diberikan tekstur bubur halus (puree) atau makanan lumat, usia 9–12 bulan boleh diberi makanan cincang atau finger food, dan di atas 12 bulan dapat mengonsumsi makanan keluarga.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '4. Nutrisi Tidak Seimbang',
+      },
+      {
+        type: 'paragraph',
+        content: 'Tidak boleh asal kenyang—usia di bawah dua tahun merupakan masa emas pertumbuhan dan perkembangan anak. Pastikan menu MPASI mengandung energi, protein, zat besi, seng (zinc), dan beragam vitamin dalam jumlah seimbang.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '5. Lebih Menekankan Protein Nabati Daripada Hewani',
+      },
+      {
+        type: 'paragraph',
+        content: 'Kesalahan yang sering terjadi adalah kurangnya asupan protein hewani seperti daging merah, ayam, dan ikan karena terlalu mengutamakan sayur dan buah. Padahal, nutrisi pada protein hewani sangat penting untuk pertumbuhan dan perkembangan anak.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        content: '6. Memberi Minuman Selain ASI',
+      },
+      {
+        type: 'paragraph',
+        content: 'Ikatan Dokter Anak Indonesia (IDAI) menyatakan bahwa minuman selain ASI, seperti susu sapi dan jus buah, tidak boleh diberikan sebelum anak genap berusia 12 bulan. Lain halnya dengan air putih yang sudah boleh diperkenalkan sejak usia 6 bulan.',
+      },
+      {
+        type: 'callout',
+        icon: '✅',
+        content: '4 Syarat Pemberian MPASI WHO: Tepat waktu (usia 6 bulan), tepat cara pemberian (tekstur dan porsi sesuai usia), higienis dalam pengolahan dan penyimpanan, serta mengandung nutrisi lengkap dan bahan makanan bervariasi.',
+      },
+    ];
+  }
+
   // Post 0d: Batasi Gula dan Garam untuk MPASI
   if (
     pageIdOrSlug === '0d' ||

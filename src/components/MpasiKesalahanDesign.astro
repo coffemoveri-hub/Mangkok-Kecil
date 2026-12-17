@@ -1,0 +1,158 @@
+---
+// src/components/MpasiKesalahanDesign.astro
+// ============================================================
+// Desain visual editorial khusus untuk artikel:
+// "Kesalahan Menyiapkan MPASI yang Umum Dilakukan Orang Tua"
+// ============================================================
+
+const mistakes = [
+  {
+    num: '01',
+    icon: '🧼',
+    title: 'Higienitas Tidak Terjaga',
+    desc: 'Alat makan, talenan, dan tangan harus dicuci bersih; pisahkan wadah bahan mentah & matang, serta masak daging dan telur hingga matang sempurna.',
+    accent: 'border-brand-highlight/60 bg-brand-highlight/10 dark:bg-brand-highlight/10',
+  },
+  {
+    num: '02',
+    icon: '🧊',
+    title: 'Cara Penyimpanan yang Salah',
+    desc: 'Simpan MPASI di kulkas (<5°C), pisahkan bahan mentah dan matang, buang makanan yang dibiarkan >2 jam di suhu ruang, dan jangan bekukan ulang makanan yang sudah dicairkan.',
+    accent: 'border-blue-200 bg-blue-50/70 dark:bg-blue-500/10',
+  },
+  {
+    num: '03',
+    icon: '🥣',
+    title: 'Tekstur Makanan Tidak Sesuai',
+    desc: 'Mengabaikan tekstur bertahap membuat anak berisiko tersedak dan menghambat perkembangan otot mulut.',
+    accent: 'border-rose-200 bg-rose-50/70 dark:bg-rose-500/10',
+  },
+  {
+    num: '04',
+    icon: '⚖️',
+    title: 'Nutrisi Tidak Seimbang',
+    desc: 'MPASI bukan sekadar mengenyangkan. Pastikan energi, protein, zat besi, seng (zinc), dan ragam vitamin terpenuhi untuk masa emas <2 tahun.',
+    accent: 'border-brand-cta/50 bg-cream-50 dark:bg-amber-500/10',
+  },
+  {
+    num: '05',
+    icon: '🍖',
+    title: 'Protein Nabati Lebih Dominan',
+    desc: 'Terlalu fokus pada sayur dan buah membuat protein hewani (daging merah, ayam, ikan) kurang, padahal sangat krusial untuk tumbuh kembang.',
+    accent: 'border-sage-300 bg-sage-50/70 dark:bg-sage-500/10',
+  },
+  {
+    num: '06',
+    icon: '🥛',
+    title: 'Memberi Minuman Selain ASI',
+    desc: 'IDAI melarang pemberian susu sapi dan jus buah sebelum usia 12 bulan. Air putih sudah boleh diperkenalkan sejak usia 6 bulan.',
+    accent: 'border-purple-200 bg-purple-50/70 dark:bg-purple-500/10',
+  },
+];
+
+const textureGuide = [
+  { age: '6–9 Bulan', text: 'Bubur halus (puree) atau makanan lumat', icon: '🥄' },
+  { age: '9–12 Bulan', text: 'Makanan dicincang atau bisa digenggam (finger food)', icon: '🥕' },
+  { age: '> 12 Bulan', text: 'Makanan keluarga dengan gizi seimbang', icon: '🍽️' },
+];
+
+const whoRequirements = [
+  { icon: '⏰', title: 'Tepat Waktu', desc: 'Dimulai sejak usia 6 bulan.' },
+  { icon: '🥄', title: 'Tepat Cara', desc: 'Tekstur & porsi sesuai usia.' },
+  { icon: '🧼', title: 'Higienis', desc: 'Aman diolah, disimpan & disajikan.' },
+  { icon: '🥗', title: 'Nutrisi Lengkap', desc: 'Gizi seimbang & bahan bervariasi.' },
+];
+---
+
+<section class="my-8 space-y-8 not-prose" aria-label="Desain ringkasan visual kesalahan menyiapkan MPASI">
+  <!-- 1. Grid 6 Kesalahan Umum MPASI -->
+  <div class="bg-gradient-to-br from-brand-card via-white to-brand-highlight/15 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 rounded-3xl p-6 md:p-8 border border-brand-highlight/30 shadow-card">
+    <div class="mb-5">
+      <span class="tag-cta text-xs font-bold mb-2">Checklist Evaluasi</span>
+      <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white">
+        6 Kesalahan Umum Saat Menyiapkan MPASI
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      {mistakes.map((m) => (
+        <div class={`rounded-2xl p-4 border ${m.accent}`}>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xl" aria-hidden="true">{m.icon}</span>
+              <h3 class="font-display font-bold text-sm md:text-base text-brand-text dark:text-white">{m.title}</h3>
+            </div>
+            <span class="font-display font-extrabold text-xs text-gray-400">#{m.num}</span>
+          </div>
+          <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{m.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. Panduan Tekstur & Aturan Minuman IDAI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-card">
+      <span class="tag bg-brand-highlight/25 text-teal-800 dark:text-teal-200 text-xs font-bold mb-2">
+        Tekstur Sesuai Usia
+      </span>
+      <h3 class="font-display font-extrabold text-lg text-brand-text dark:text-white mb-4">
+        Tahapan Tekstur MPASI Aman
+      </h3>
+      <div class="space-y-3">
+        {textureGuide.map((t) => (
+          <div class="flex items-start gap-3 p-3 rounded-2xl bg-brand-bg dark:bg-gray-900/60">
+            <span class="text-xl flex-shrink-0" aria-hidden="true">{t.icon}</span>
+            <div>
+              <p class="font-display font-bold text-xs md:text-sm text-brand-text dark:text-white">{t.age}</p>
+              <p class="text-xs text-gray-600 dark:text-gray-300">{t.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-card flex flex-col justify-between">
+      <div>
+        <span class="tag-cta text-xs font-bold mb-2">Aturan Minuman IDAI</span>
+        <h3 class="font-display font-extrabold text-lg text-brand-text dark:text-white mb-4">
+          Mana yang Boleh &amp; Tidak Sebelum 1 Tahun?
+        </h3>
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-sage-50 dark:bg-sage-500/10 border border-sage-200 dark:border-sage-500/30">
+            <p class="font-display font-bold text-xs md:text-sm text-green-800 dark:text-green-300">
+              ✓ Boleh Sejak Usia 6 Bulan
+            </p>
+            <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">
+              ASI tetap menjadi minuman utama, dan <strong>air putih</strong> sudah boleh diperkenalkan sejak bayi berusia 6 bulan.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30">
+            <p class="font-display font-bold text-xs md:text-sm text-red-800 dark:text-red-300">
+              ✕ Hindari Sebelum 12 Bulan
+            </p>
+            <p class="text-xs text-gray-600 dark:text-gray-300 mt-1">
+              <strong>Susu sapi</strong> dan <strong>jus buah</strong> tidak boleh diberikan sebelum anak genap berusia 12 bulan.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 4 Syarat MPASI Berdasarkan WHO -->
+  <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-card">
+    <h3 class="font-display font-extrabold text-lg text-brand-text dark:text-white mb-4">
+      ✅ 4 Syarat Pemberian MPASI Berdasarkan WHO
+    </h3>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {whoRequirements.map((w) => (
+        <div class="rounded-2xl p-4 bg-brand-bg dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700 text-center">
+          <div class="text-2xl mb-1.5" aria-hidden="true">{w.icon}</div>
+          <p class="font-display font-bold text-xs md:text-sm text-brand-text dark:text-white mb-0.5">{w.title}</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400">{w.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
