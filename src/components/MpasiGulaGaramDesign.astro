@@ -1,0 +1,142 @@
+---
+// src/components/MpasiGulaGaramDesign.astro
+// ============================================================
+// Desain visual editorial khusus untuk artikel:
+// "Batasi Gula dan Garam untuk MPASI"
+// ============================================================
+
+const limits = [
+  { label: 'Gula Tambahan (<2 Thn)', value: '< 5% Kalori', sub: 'Utamakan buah segar', icon: '🍯' },
+  { label: 'Natrium (6–12 Bulan)', value: '370 mg/hari', sub: 'Permenkes No. 28/2019', icon: '🧂' },
+  { label: 'Natrium (1–3 Tahun)', value: '800 mg/hari', sub: 'Permenkes No. 28/2019', icon: '🥣' },
+  { label: 'Garam (6–23 Bulan)', value: '< 1 gram/hari', sub: 'Terpenuhi dari pangan segar', icon: '⚖️' },
+];
+
+const naturalSodium = [
+  { name: 'Hati ayam segar', amount: '1.068 mg', note: 'per 100 g', icon: '🍗', bar: 'w-full' },
+  { name: 'Ikan teri segar', amount: '554 mg', note: 'per 100 g', icon: '🐟', bar: 'w-3/5' },
+  { name: 'Kacang hijau rebus', amount: '447 mg', note: 'per 100 g', icon: '🫘', bar: 'w-1/2' },
+  { name: 'Telur ayam kampung', amount: '190 mg', note: 'per 100 g', icon: '🥚', bar: 'w-1/4' },
+  { name: 'Udang segar', amount: '178 mg', note: 'per 100 g', icon: '🦐', bar: 'w-1/5' },
+  { name: 'Telur ayam ras', amount: '142 mg', note: 'per 100 g', icon: '🍳', bar: 'w-1/6' },
+  { name: 'Ikan bawal', amount: '129 mg', note: 'per 100 g', icon: '🐠', bar: 'w-1/6' },
+  { name: 'Daging ayam segar', amount: '109 mg', note: 'per 100 g', icon: '🍖', bar: 'w-[14%]' },
+];
+
+const risks = [
+  {
+    icon: '🦷',
+    title: 'Obesitas & Karies Gigi',
+    desc: 'Gula tambahan menyumbang energi berlebih yang meningkatkan risiko obesitas dan kerusakan gigi sejak dini.',
+    accent: 'border-amber-200 bg-amber-50/70 dark:bg-amber-500/10',
+  },
+  {
+    icon: '🩺',
+    title: 'Beban Fungsi Ginjal Bayi',
+    desc: 'Ginjal bayi belum mampu menyaring garam dalam jumlah banyak seperti orang dewasa, sehingga kelebihan natrium berisiko mengganggu fungsi ginjal.',
+    accent: 'border-rose-200 bg-rose-50/70 dark:bg-rose-500/10',
+  },
+  {
+    icon: '👅',
+    title: 'Preferensi Manis & Asin',
+    desc: 'Kebiasaan gula dan garam sejak masa MPASI dapat membentuk kecenderungan menyukai rasa manis dan asin seumur hidup.',
+    accent: 'border-brand-highlight/60 bg-brand-highlight/10 dark:bg-brand-highlight/10',
+  },
+];
+---
+
+<section class="my-8 space-y-8 not-prose" aria-label="Desain ringkasan visual pembatasan gula dan garam MPASI">
+  <!-- 1. Batas Aman Harian -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    {limits.map((item) => (
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-card text-center">
+        <div class="text-2xl mb-1" aria-hidden="true">{item.icon}</div>
+        <p class="text-[11px] uppercase tracking-wide text-gray-400 font-semibold leading-snug">{item.label}</p>
+        <p class="font-display font-bold text-sm md:text-base text-brand-text dark:text-white mt-1">{item.value}</p>
+        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{item.sub}</p>
+      </div>
+    ))}
+  </div>
+
+  <!-- 2. Alternatif Penguat Rasa Alami & Makanan Keluarga -->
+  <div class="bg-gradient-to-br from-brand-card via-white to-brand-highlight/15 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 rounded-3xl p-6 md:p-8 border border-brand-highlight/30 shadow-card">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-white/90 dark:bg-gray-900/60 rounded-2xl p-5 border border-white dark:border-gray-700">
+        <span class="tag-cta text-xs font-bold mb-2">Permenkes No. 41/2014</span>
+        <h2 class="font-display font-extrabold text-lg text-brand-text dark:text-white mb-2">
+          🌿 Penguat Rasa Alami Pengganti Gula &amp; Garam
+        </h2>
+        <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-3">
+          MPASI terbaik di usia 6–24 bulan tidak memakai gula, garam tambahan, penyedap rasa, pewarna, maupun pengawet. Perkuat cita rasa secara alami dengan:
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {['🍅 Tomat', '🧅 Bawang', '🫚 Jahe', '🌿 Rempah Alami', '🍓 Buah Segar'].map((bumbu) => (
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sage-100 dark:bg-gray-800 text-brand-text dark:text-gray-200">
+              {bumbu}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div class="bg-white/90 dark:bg-gray-900/60 rounded-2xl p-5 border border-white dark:border-gray-700">
+        <span class="tag bg-brand-highlight/25 text-teal-800 dark:text-teal-200 text-xs font-bold mb-2">
+          Usia &gt; 1 Tahun &middot; WHO/UNICEF
+        </span>
+        <h2 class="font-display font-extrabold text-lg text-brand-text dark:text-white mb-2">
+          🍲 Menyiapkan MPASI dari Makanan Keluarga
+        </h2>
+        <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          Untuk anak usia di atas 1 tahun, MPASI boleh diambil dari menu keluarga. <strong>Pisahkan porsi si Kecil terlebih dahulu</strong> sebelum makanan keluarga diberi tambahan gula, garam, atau penyedap rasa, serta biasakan masakan keluarga tetap rendah gula, garam, dan minyak.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Kadar Natrium Alami Bahan Pangan Segar (TKPI Kemenkes 2020) -->
+  <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 md:p-8 border border-gray-100 dark:border-gray-700 shadow-card">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div>
+        <span class="tag-cta text-xs font-bold mb-2">TKPI Kemenkes 2020</span>
+        <h2 class="font-display font-extrabold text-xl md:text-2xl text-brand-text dark:text-white">
+          Kandungan Natrium Alami pada Bahan Pangan Segar
+        </h2>
+      </div>
+      <span class="text-xs text-gray-500 dark:text-gray-400">Takaran per 100 gram bahan</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {naturalSodium.map((food) => (
+        <div class="rounded-2xl p-3.5 bg-brand-bg dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg flex-shrink-0" aria-hidden="true">{food.icon}</span>
+              <span class="font-display font-bold text-xs md:text-sm text-brand-text dark:text-white truncate">{food.name}</span>
+            </div>
+            <span class="text-xs font-extrabold text-amber-700 dark:text-brand-cta flex-shrink-0">
+              {food.amount}
+            </span>
+          </div>
+          <div class="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+            <div class={`h-full bg-brand-cta rounded-full ${food.bar}`}></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- 4. Risiko Pemberian Gula & Garam Berlebih -->
+  <div>
+    <h3 class="font-display font-extrabold text-lg md:text-xl text-brand-text dark:text-white mb-4">
+      ⚠️ Mengapa Gula &amp; Garam Berlebih Perlu Dihindari?
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {risks.map((r) => (
+        <div class={`rounded-2xl p-5 border ${r.accent}`}>
+          <div class="text-2xl mb-2" aria-hidden="true">{r.icon}</div>
+          <h4 class="font-display font-bold text-base text-brand-text dark:text-white mb-1">{r.title}</h4>
+          <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{r.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

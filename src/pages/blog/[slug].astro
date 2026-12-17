@@ -11,6 +11,7 @@ import BlogCard from '../../components/BlogCard.astro';
 import MpasiTimingDesign from '../../components/MpasiTimingDesign.astro';
 import MpasiIdaiDesign from '../../components/MpasiIdaiDesign.astro';
 import MpasiGtmDesign from '../../components/MpasiGtmDesign.astro';
+import MpasiGulaGaramDesign from '../../components/MpasiGulaGaramDesign.astro';
 import {
   getAllPosts,
   getPostBySlug,
@@ -218,6 +219,7 @@ const articleUrl = `${siteUrl}/blog/${post.slug}`;
         {post.slug === 'waktu-pemberian-mpasi' && <MpasiTimingDesign />}
         {post.slug === 'prinsip-dasar-pemberian-mpasi-menurut-idai' && <MpasiIdaiDesign />}
         {post.slug === 'penyebab-gerakan-tutup-mulut-pada-anak' && <MpasiGtmDesign />}
+        {post.slug === 'batasi-gula-dan-garam-untuk-mpasi' && <MpasiGulaGaramDesign />}
 
         <!-- ===== NOTION CONTENT RENDERER ===== -->
         <div class="prose-blog" itemprop="articleBody">

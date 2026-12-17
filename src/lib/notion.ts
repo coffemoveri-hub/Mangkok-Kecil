@@ -319,6 +319,8 @@ function extractPostData(page: any): BlogPost {
     tags = ['Prinsip MPASI', 'MPASI 6 Bulan', 'Gizi Bayi', 'Panduan Pemula'];
   } else if (tags.length === 0 && slug === 'penyebab-gerakan-tutup-mulut-pada-anak') {
     tags = ['GTM', 'Pola Makan', 'Feeding Rules', 'Tips Praktis'];
+  } else if (tags.length === 0 && slug === 'batasi-gula-dan-garam-untuk-mpasi') {
+    tags = ['Gizi Bayi', 'MPASI 6 Bulan', 'Panduan Pemula'];
   }
   
   // Ambil status
@@ -361,6 +363,8 @@ function extractPostData(page: any): BlogPost {
     cover = '/images/prinsip-dasar-mpasi-idai.jpg';
   } else if (!cover && slug === 'penyebab-gerakan-tutup-mulut-pada-anak') {
     cover = '/images/penyebab-gerakan-tutup-mulut-pada-anak.jpg';
+  } else if (!cover && slug === 'batasi-gula-dan-garam-untuk-mpasi') {
+    cover = '/images/bolehkah-gula-garam-mpasi.jpg';
   }
 
   return {
@@ -492,6 +496,20 @@ function processBlock(block: any): NotionBlock | null {
 function getMockPosts(): BlogPost[] {
   return [
     {
+      id: '0d',
+      title: 'Batasi Gula dan Garam untuk MPASI',
+      slug: 'batasi-gula-dan-garam-untuk-mpasi',
+      excerpt: 'Bolehkah memakai gula dan garam dalam MPASI? Simak batas aman Kemenkes & WHO, kadar natrium bahan pangan segar, serta risiko pemberian berlebih.',
+      date: '2026-12-17',
+      dateFormatted: '17 Desember 2026',
+      tags: ['Gizi Bayi', 'MPASI 6 Bulan', 'Panduan Pemula'],
+      cover: '/images/bolehkah-gula-garam-mpasi.jpg',
+      status: 'Published',
+      author: 'Tim MangkokKecil · Sumber Kemenkes RI',
+      sourceUrl: 'https://kemkes.go.id/id/batasi-gula-dan-garam-untuk-mpasi',
+      readingTime: 6,
+    },
+    {
       id: '0c',
       title: 'Penyebab Gerakan Tutup Mulut pada Anak',
       slug: 'penyebab-gerakan-tutup-mulut-pada-anak',
@@ -617,6 +635,108 @@ function getMockPosts(): BlogPost[] {
  * Data mock blocks untuk konten artikel lengkap
  */
 function getMockBlocks(pageIdOrSlug: string): NotionBlock[] {
+  // Post 0d: Batasi Gula dan Garam untuk MPASI
+  if (
+    pageIdOrSlug === '0d' ||
+    pageIdOrSlug.includes('batasi-gula-dan-garam-untuk-mpasi')
+  ) {
+    return [
+      {
+        type: 'paragraph',
+        content: 'Memasuki usia 6 bulan, bayi dapat mulai diperkenalkan dengan berbagai tekstur dan cita rasa makanan melalui pemberian Makanan Pendamping ASI (MPASI). Salah satu pertanyaan yang sering muncul di kalangan orang tua adalah, bolehkah menggunakan gula dan garam dalam MPASI?',
+      },
+      {
+        type: 'paragraph',
+        content: 'Direktur Gizi dan Kesehatan Ibu dan Anak Kementerian Kesehatan (Kemenkes) RI, dr. Lovely Daisy, MKM, menjelaskan bahwa penggunaan gula dan garam untuk MPASI pada bayi harus dibatasi.',
+      },
+      {
+        type: 'quote',
+        content: '“Anjuran sesuai ‘Pedoman Pemberian Makan Bayi dan Anak’ yang diterbitkan Kemenkes tahun 2020, penggunaan gula dan garam dalam MPASI harus dibatasi. Asupan gula dalam bentuk gula tambahan dibatasi di bawah 5% total kalori untuk anak di bawah usia 2 tahun. Asupan gula yang disarankan berupa gula alamiah seperti buah segar, bukan jus buah atau produk dengan tambahan pemanis.”',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Batasan Gula Tambahan & Alternatif Bumbu Alami',
+      },
+      {
+        type: 'paragraph',
+        content: 'Peraturan Menteri Kesehatan Nomor 41 Tahun 2014 tentang Pedoman Gizi Seimbang mengatur terkait pesan gizi seimbang untuk anak usia 6–24 bulan, yakni MPASI yang baik apabila tidak menggunakan gula dan garam tambahan, penyedap rasa, pewarna, dan pengawet.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Kandungan gula sebenarnya juga terdapat dalam makanan lain yang mengandung karbohidrat sederhana, sehingga penambahan gula pada MPASI tidak diperlukan. Untuk meningkatkan rasa, dapat digunakan bumbu tambahan alami seperti tomat, bawang, jahe, atau rempah-rempah lainnya.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Kebutuhan Garam & Natrium dari Pangan Segar',
+      },
+      {
+        type: 'paragraph',
+        content: 'Mengenai penggunaan garam, Peraturan Menteri Kesehatan Nomor 28 Tahun 2019 tentang Angka Kecukupan Gizi menyebutkan bahwa kebutuhan natrium harian untuk anak usia 6–12 bulan adalah 370 mg per hari, sedangkan anak usia 1–3 tahun adalah 800 mg per hari. Dengan demikian, kebutuhan garam pada anak usia 6–23 bulan kurang dari 1 gram per hari.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Kebutuhan natrium ini dapat dipenuhi dari bahan pangan segar. Berdasarkan Tabel Komposisi Pangan Indonesia (TKPI) Kemenkes 2020, berikut kandungan natrium per 100 gram bahan pangan segar:',
+      },
+      {
+        type: 'list_item',
+        content: '100 gram daging ayam segar mengandung natrium 109 mg',
+      },
+      {
+        type: 'list_item',
+        content: '100 gram hati ayam segar mengandung natrium 1.068 mg',
+      },
+      {
+        type: 'list_item',
+        content: '100 gram ikan teri segar mengandung natrium 554 mg',
+      },
+      {
+        type: 'list_item',
+        content: '100 gram ikan bawal mengandung natrium 129 mg',
+      },
+      {
+        type: 'list_item',
+        content: '100 gram udang segar mengandung natrium 178 mg',
+      },
+      {
+        type: 'list_item',
+        content: '100 gram telur ayam kampung mengandung natrium 190 mg',
+      },
+      {
+        type: 'list_item',
+        content: '100 gram telur ayam ras mengandung natrium 142 mg',
+      },
+      {
+        type: 'list_item',
+        content: '100 gram kacang hijau rebus mengandung natrium 447 mg',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Penyiapan MPASI dari Makanan Keluarga',
+      },
+      {
+        type: 'paragraph',
+        content: 'MPASI untuk anak usia di atas 1 tahun dapat diambil dari makanan keluarga. Namun, dalam penyiapannya, makanan tersebut perlu dipisahkan terlebih dahulu sebelum penambahan bumbu seperti gula, garam, atau penyedap rasa.',
+      },
+      {
+        type: 'paragraph',
+        content: 'Rekomendasi gizi seimbang secara umum juga menganjurkan pembatasan penggunaan gula, garam, dan minyak sehingga makanan keluarga pun seharusnya rendah gula dan garam. Pedoman global UNICEF dan WHO turut merekomendasikan untuk menghindari penambahan gula dan garam ke makanan maupun minuman siap saji di rumah.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        content: 'Risiko Pemberian Gula & Garam Berlebih',
+      },
+      {
+        type: 'callout',
+        icon: '⚠️',
+        content: 'Gula berlebih berkontribusi pada obesitas dan karies gigi, sedangkan ginjal bayi belum mampu mencerna garam dalam jumlah banyak sehingga kelebihan natrium berisiko mengganggu fungsi ginjal serta membentuk preferensi rasa manis dan asin seumur hidup.',
+      },
+    ];
+  }
+
   // Post 0c: Penyebab Gerakan Tutup Mulut pada Anak
   if (
     pageIdOrSlug === '0c' ||
